@@ -17,44 +17,49 @@ class _NomeEAvatarState extends State<NomeEAvatar> {
   @override
   void initState() {
     super.initState();
-    _future = FirebaseFirestore.instance.collection('Paciente').doc(widget.uid).get();
+    _future =
+        FirebaseFirestore.instance.collection('Paciente').doc(widget.uid).get();
   }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<DocumentSnapshot>(
       future: _future,
-      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot> snapshot) {
+      builder:
+          (BuildContext context, AsyncSnapshot<DocumentSnapshot> snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
           if (snapshot.hasError) {
             return Text("Erro: ${snapshot.error}");
           }
 
-          Map<String, dynamic> data = snapshot.data!.data() as Map<String, dynamic>;
-          return Column(
-            children: <Widget>[
-              TextFormField(
-                initialValue: 'Email: ${data['EmailPaci']}',
-                decoration: InputDecoration(
-                  labelText: 'Email',
+          Map<String, dynamic> data =
+              snapshot.data!.data() as Map<String, dynamic>;
+          return Scaffold(
+            body: Column(
+              children: <Widget>[
+                TextFormField(
+                  initialValue: 'Email: ${data['EmailPaci']}',
+                  decoration: InputDecoration(
+                    labelText: 'Email',
+                  ),
+                  readOnly: true,
                 ),
-                readOnly: true,
-              ),
-              TextFormField(
-                initialValue: 'NIF: ${data['NIFP']}',
-                decoration: InputDecoration(
-                  labelText: 'NIF',
+                TextFormField(
+                  initialValue: 'NIF: ${data['NIFP']}',
+                  decoration: InputDecoration(
+                    labelText: 'NIF',
+                  ),
+                  readOnly: true,
                 ),
-                readOnly: true,
-              ),
-              TextFormField(
-                initialValue: 'Data de Nascimento: ${data['DataNasciP']}',
-                decoration: InputDecoration(
-                  labelText: 'Data de Nascimento',
+                TextFormField(
+                  initialValue: 'Data de Nascimento: ${data['DataNasciP']}',
+                  decoration: InputDecoration(
+                    labelText: 'Data de Nascimento',
+                  ),
+                  readOnly: true,
                 ),
-                readOnly: true,
-              ),
-            ],
+              ],
+            ),
           );
         } else if (snapshot.connectionState == ConnectionState.none) {
           return Text('Nenhum dado foi encontrado');
@@ -65,4 +70,3 @@ class _NomeEAvatarState extends State<NomeEAvatar> {
     );
   }
 }
-
