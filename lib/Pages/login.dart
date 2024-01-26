@@ -2,17 +2,27 @@ import 'package:dr_amigo/components/meu_textfield.dart';
 import 'package:dr_amigo/components/meubutao.dart';
 import 'package:flutter/material.dart';
 
-class PagiLogin extends StatelessWidget {
-  PagiLogin({super.key});
+class PagiLogin extends StatefulWidget {
+  PagiLogin({Key? key}) : super(key: key);
 
-  //Os controladores dos TextField
+  @override
+  _PagiLoginState createState() => _PagiLoginState();
+}
+
+class _PagiLoginState extends State<PagiLogin> {
   final emailcontroler = TextEditingController();
   final nifcontroler = TextEditingController();
   final passwordcontroler = TextEditingController();
 
-  //iniciar sessao
-  void IniciarS(){
+  void IniciarS() {
+    // Sua lógica aqui
+  }
 
+  @override
+  void dispose() {
+    emailcontroler.dispose();
+    passwordcontroler.dispose();
+    super.dispose();
   }
 
   @override
@@ -79,6 +89,8 @@ class PagiLogin extends StatelessWidget {
                 MeuButao(
                   onTap: IniciarS,
                   textoBotao: "Iniciar Sessão",
+                  emailController: emailcontroler,
+                  passwordController: passwordcontroler,
                 ),
                 const SizedBox(height: 50),
                 //não usa Dr.Amigo? Inscreve!

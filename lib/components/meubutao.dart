@@ -1,12 +1,26 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class MeuButao extends StatelessWidget {
   final Function()? onTap;
   final String textoBotao;
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+
+  Future SignIn() async {
+    await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: emailController.text.trim(),
+      password: passwordController.text.trim(),
+    );
+  }
+
+
 
   const MeuButao({
     super.key,
     required this.textoBotao,
+    required this.emailController,
+    required this.passwordController,
     this.onTap,
   });
 
@@ -17,7 +31,7 @@ class MeuButao extends StatelessWidget {
       child: SizedBox(
         width: 600, // A mesma largura que o TextField
         child: GestureDetector(
-          onTap: onTap,
+          onTap: SignIn,
           child: Container(
             padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(
@@ -40,4 +54,3 @@ class MeuButao extends StatelessWidget {
     );
   }
 }
-
