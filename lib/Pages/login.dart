@@ -1,9 +1,13 @@
+import 'dart:ffi';
+
 import 'package:dr_amigo/components/meu_textfield.dart';
 import 'package:dr_amigo/components/meubutao.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class PagiLogin extends StatefulWidget {
-  PagiLogin({Key? key}) : super(key: key);
+  final VoidCallback showCriarConta;
+  const PagiLogin({Key? key, required this.showCriarConta}) : super(key: key);
 
   @override
   _PagiLoginState createState() => _PagiLoginState();
@@ -13,9 +17,11 @@ class _PagiLoginState extends State<PagiLogin> {
   final emailcontroler = TextEditingController();
   final nifcontroler = TextEditingController();
   final passwordcontroler = TextEditingController();
-
-  void IniciarS() {
-    // Sua lógica aqui
+  Future IniS() async {
+    await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: emailcontroler.text.trim(),
+      password: passwordcontroler.text.trim(),
+    );
   }
 
   @override
@@ -42,7 +48,7 @@ class _PagiLoginState extends State<PagiLogin> {
                   width: 100,
                   height: 100,
                 ),
-          
+
                 const SizedBox(height: 50),
                 //Olá De novo
                 const Padding(
@@ -53,7 +59,7 @@ class _PagiLoginState extends State<PagiLogin> {
                         fontSize: 16,
                       )),
                 ),
-          
+
                 //Email textfield
                 MeuTextField(
                   controller: emailcontroler,
@@ -87,26 +93,29 @@ class _PagiLoginState extends State<PagiLogin> {
                 const SizedBox(height: 25),
                 //butão de iniciar sessao
                 MeuButao(
-                  onTap: IniciarS,
+                  onTap: IniS,
                   textoBotao: "Iniciar Sessão",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
                 ),
                 const SizedBox(height: 50),
                 //não usa Dr.Amigo? Inscreve!
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       "Não está inscrito?",
                       style: TextStyle(color: Colors.white),
                     ),
-                    SizedBox(width: 4),
-                    Text(
-                      "Regista-se!",
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 255, 255, 255), fontWeight: FontWeight.bold),
+                    GestureDetector(
+                      onTap: widget.showCriarConta,
+                      child: Text(
+                        "Regista-se!",
+                        style: TextStyle(
+                            color: Color.fromARGB(255, 255, 255, 255),
+                            fontWeight: FontWeight.bold),
                       ),
+                    ),
                   ],
                 )
               ],
