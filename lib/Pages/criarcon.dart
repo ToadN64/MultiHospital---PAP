@@ -7,28 +7,36 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dr_amigo/Pages/nomeeavatar.dart';
 
 class PagiCria extends StatefulWidget {
-  
-  const PagiCria({ Key? key }) : super(key: key);
+  final VoidCallback showPagiLogin;
+
+  const PagiCria({Key? key, required this.showPagiLogin}) : super(key: key);
 
   @override
   State<PagiCria> createState() => _PagiCriaState();
 }
 
-class _PagiCriaState extends State<PagiCria>{
+class _PagiCriaState extends State<PagiCria> {
   final emailcontroler = TextEditingController();
   final nifcontroler = TextEditingController();
-  final passwordcontroler = TextEditingController()
-
-@override
-void dispose(){
-  emailcontroler.dispose();
-  passwordcontroler.dispose();
-  nifcontroler.dispose();
-  super.dispose();
-}
+  final passwordcontroler = TextEditingController();
 
   @override
-  Widget build(BuildContext context){
+  void dispose() {
+    emailcontroler.dispose();
+    passwordcontroler.dispose();
+    nifcontroler.dispose();
+    super.dispose();
+  }
+
+  Future IniciarS() async {
+    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: emailcontroler.text.trim(),
+      password: emailcontroler.text.trim(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.blue[300],
       body: SafeArea(
@@ -44,7 +52,7 @@ void dispose(){
                   width: 100,
                   height: 100,
                 ),
-          
+
                 const SizedBox(height: 50),
                 //Olá De novo
                 const Padding(
@@ -65,35 +73,21 @@ void dispose(){
                 //Nif textfield
                 const MeuTextFieldNumerico(),
                 const SizedBox(height: 10),
+                const SizedBox(height: 10),
+                //Data de Nascimento
+                const Meu_DateTimePick(
+                  pedido: "Data de Nascimento",
+                ),
                 //Password~
                 MeuTextField(
                   controller: passwordcontroler,
                   pedido: "Password",
                   Textesconde: true,
                 ),
-                const SizedBox(height: 10),
-                //Esqueceu a pass?
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        "Esqueceu da sua Password?",
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                //Data de Nascimento
-                const Meu_DateTimePick(
-                  pedido: "Data de Nascimento",
-                ),
                 const SizedBox(height: 25),
                 //butão de iniciar sessao
                 MeuButao(
-                  onTap: CriarC,
+                  onTap: IniciarS,
                   textoBotao: "Criar Conta",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
@@ -108,12 +102,12 @@ void dispose(){
                       style: TextStyle(color: Colors.white),
                     ),
                     GestureDetector(
-                    onTap: widget.showCriarConta,
-                    child: Text(
-                      "Regista-se!",
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 255, 255, 255), fontWeight: FontWeight.bold
-                        ),
+                      onTap: widget.showPagiLogin,
+                      child: Text(
+                        "Regista-se!",
+                        style: TextStyle(
+                            color: Color.fromARGB(255, 255, 255, 255),
+                            fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -279,7 +273,7 @@ void dispose(){
   //     ),
   //   );
   // }
-}
+
 // import 'package:flutter/material.dart';
 
 // class PagiCria extends StatefulWidget {

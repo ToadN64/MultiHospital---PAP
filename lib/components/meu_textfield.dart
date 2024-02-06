@@ -45,7 +45,7 @@ class MeuTextFieldNumerico extends StatefulWidget {
 class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
   final TextEditingController controller = TextEditingController();
   final int maxLength = 10;
-
+  
   @override
   Widget build(BuildContext context) {
     return Padding(

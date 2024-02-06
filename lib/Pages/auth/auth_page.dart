@@ -2,7 +2,7 @@ import 'package:dr_amigo/Pages/criarcon.dart';
 import 'package:dr_amigo/Pages/login.dart';
 import 'package:flutter/material.dart';
 
-class AuthPage extends StatefulBuilder {
+class AuthPage extends StatefulWidget {
   const AuthPage({Key? key}) : super(key: key);
 
   @override
@@ -11,12 +11,19 @@ class AuthPage extends StatefulBuilder {
 
 class _AuthPageState extends State<AuthPage> {
   bool showLoginPage = true;
+
+  void toggleScreens() {
+    setState(() {
+      showLoginPage = !showLoginPage;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (showLoginPage) {
-      return PagiLogin(showCriarConta: showCriarConta);
+      return PagiLogin(showCriarConta: toggleScreens);
     } else {
-      return PagiCria();
+      return PagiCria(showPagiLogin: toggleScreens);
     }
   }
 }

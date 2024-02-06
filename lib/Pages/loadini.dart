@@ -1,3 +1,4 @@
+import 'package:dr_amigo/Pages/auth/main_page.dart';
 import 'package:flutter/material.dart';
 import 'package:dr_amigo/Pages/criarcon.dart'; // Importe o arquivo login.dart
 
@@ -24,7 +25,7 @@ class _LoadingScreenState extends State<LoadingScreen> with SingleTickerProvider
       if (status == AnimationStatus.completed) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => PagiCria()), // Alterado para PagiLogin
+          MaterialPageRoute(builder: (context) => MainPage()), // Alterado para PagiLogin
         ).then((_) {
           setState(() {
             _isLoading = false;

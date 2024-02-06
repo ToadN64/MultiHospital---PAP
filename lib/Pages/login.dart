@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:dr_amigo/components/meu_textfield.dart';
 import 'package:dr_amigo/components/meubutao.dart';
 import 'package:firebase_auth/firebase_auth.dart';
