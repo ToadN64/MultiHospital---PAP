@@ -102,7 +102,7 @@ class _PagiLoginState extends State<PagiLogin> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Não está inscrito?",
+                      "Não está inscrito? ",
                       style: TextStyle(color: Colors.white),
                     ),
                     GestureDetector(

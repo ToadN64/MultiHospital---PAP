@@ -10,7 +10,7 @@ class PagiCria extends StatefulWidget {
   final VoidCallback showPagiLogin;
 
   const PagiCria({Key? key, required this.showPagiLogin}) : super(key: key);
-
+  //Falta agora enviar os dados ao FireStore 
   @override
   State<PagiCria> createState() => _PagiCriaState();
 }
@@ -64,6 +64,7 @@ class _PagiCriaState extends State<PagiCria> {
                       )),
                 ),
                 //Email textfield
+
                 MeuTextField(
                   controller: emailcontroler,
                   pedido: "Email",
@@ -73,12 +74,12 @@ class _PagiCriaState extends State<PagiCria> {
                 //Nif textfield
                 const MeuTextFieldNumerico(),
                 const SizedBox(height: 10),
-                const SizedBox(height: 10),
                 //Data de Nascimento
                 const Meu_DateTimePick(
                   pedido: "Data de Nascimento",
                 ),
                 //Password~
+                const SizedBox(height: 10),
                 MeuTextField(
                   controller: passwordcontroler,
                   pedido: "Password",
@@ -98,13 +99,13 @@ class _PagiCriaState extends State<PagiCria> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Não está inscrito?",
+                      "Já está inscrito? ",
                       style: TextStyle(color: Colors.white),
                     ),
                     GestureDetector(
                       onTap: widget.showPagiLogin,
                       child: Text(
-                        "Regista-se!",
+                        "Inicia Sessão!",
                         style: TextStyle(
                             color: Color.fromARGB(255, 255, 255, 255),
                             fontWeight: FontWeight.bold),
