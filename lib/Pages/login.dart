@@ -15,7 +15,7 @@ class _PagiLoginState extends State<PagiLogin> {
   final emailcontroler = TextEditingController();
   final nifcontroler = TextEditingController();
   final passwordcontroler = TextEditingController();
-  Future IniS() async {
+  Future iniS() async {
     await FirebaseAuth.instance.signInWithEmailAndPassword(
       email: emailcontroler.text.trim(),
       password: passwordcontroler.text.trim(),
@@ -76,22 +76,22 @@ class _PagiLoginState extends State<PagiLogin> {
                 ),
                 const SizedBox(height: 10),
                 //Esqueceu a pass?
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        "Esqueceu da sua Password?",
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ],
+                  child: Container(
+                    width:
+                        600, // A mesma largura que você definiu para o TextField
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Esqueceu da sua Password?",
+                      style: TextStyle(color: Colors.white),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 25),
                 //butão de iniciar sessao
                 MeuButao(
-                  onTap: IniS,
+                  onTap: iniS,
                   textoBotao: "Iniciar Sessão",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,

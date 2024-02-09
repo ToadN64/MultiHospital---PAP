@@ -72,7 +72,7 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
     return child!;
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
@@ -93,6 +93,9 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
             filled: true,
             hintText: "Data de Nascimento",
           ),
+          // style: TextStyle(
+          //   color: Color.fromARGB(102, 102, 102, 102) // Altere para a cor que você deseja
+          // ),
         ),
       ),
     );

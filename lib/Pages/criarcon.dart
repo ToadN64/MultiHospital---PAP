@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:dr_amigo/components/meu_dateTime.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:dr_amigo/Pages/nomeeavatar.dart';
+// import 'package:dr_amigo/Pages/nomeeavatar.dart';
 
 class PagiCria extends StatefulWidget {
   final VoidCallback showPagiLogin;
@@ -15,25 +15,52 @@ class PagiCria extends StatefulWidget {
   State<PagiCria> createState() => _PagiCriaState();
 }
 
+
 class _PagiCriaState extends State<PagiCria> {
   final emailcontroler = TextEditingController();
-  final nifcontroler = TextEditingController();
+  // final nifcontroler = TextEditingController();
   final passwordcontroler = TextEditingController();
 
   @override
   void dispose() {
     emailcontroler.dispose();
     passwordcontroler.dispose();
-    nifcontroler.dispose();
     super.dispose();
   }
 
-  Future IniciarS() async {
-    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+Future iniciarS() async {
+  try {
+    // Cria um novo usuário
+    UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
       email: emailcontroler.text.trim(),
-      password: emailcontroler.text.trim(),
+      password: passwordcontroler.text.trim(),
     );
+
+    // Verifica se o usuário não é nulo antes de acessar uid
+    if (userCredential.user != null) {
+      // Adiciona informações do usuário ao Firestore
+FirebaseFirestore.instance.collection('Paciente').doc(userCredential.user!.uid).set({
+  'email': emailcontroler.text.trim(),
+  // Adicione aqui outros campos que você deseja salvar
+});
+
+    }
+  } on FirebaseAuthException catch (e) {
+    if (e.code == 'weak-password') {
+      print('A senha fornecida é muito fraca.');
+    } else if (e.code == 'email-already-in-use') {
+      print('A conta já existe para esse email.');
+    } else if (e.code == 'invalid-email') {
+      print('O email fornecido é inválido.');
+    } else {
+      print('Ocorreu um erro desconhecido: $e');
+    }
+  } catch (e) {
+    print(e);
   }
+}
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +115,7 @@ class _PagiCriaState extends State<PagiCria> {
                 const SizedBox(height: 25),
                 //butão de iniciar sessao
                 MeuButao(
-                  onTap: IniciarS,
+                  onTap: iniciarS,
                   textoBotao: "Criar Conta",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
@@ -105,7 +132,7 @@ class _PagiCriaState extends State<PagiCria> {
                     GestureDetector(
                       onTap: widget.showPagiLogin,
                       child: Text(
-                        "Inicia Sessão!",
+                        "Criar Conta",
                         style: TextStyle(
                             color: Color.fromARGB(255, 255, 255, 255),
                             fontWeight: FontWeight.bold),

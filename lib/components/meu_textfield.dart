@@ -79,7 +79,7 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
           ),
           Text(
             '${controller.text.length}/$maxLength', // Mostra o contador personalizado
-            style: const TextStyle(color: Colors.grey),
+            style: const TextStyle(color: Color.fromARGB(255, 158, 158, 158)),
           ),
         ],
       ),
