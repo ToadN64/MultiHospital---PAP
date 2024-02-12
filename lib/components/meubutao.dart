@@ -7,24 +7,26 @@ class MeuButao extends StatelessWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
 
-Future SignIn() async {
-  try {
-    await FirebaseAuth.instance.signInWithEmailAndPassword(
-      email: emailController.text.trim(),
-      password: passwordController.text.trim(),
-    );
-  } on FirebaseAuthException catch (e) {
-    if (e.code == 'user-not-found') {
-      print('No user found for that email.');
-    } else if (e.code == 'wrong-password') {
-      print('Wrong password provided for that user.');
-    } else if (e.code == 'invalid-credential') {
-      print('The supplied auth credential is incorrect, malformed or has expired.');
+  Future SignIn() async {
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        print('No user found for that email.');
+      } else if (e.code == 'wrong-password') {
+        print('Wrong password provided for that user.');
+      } else if (e.code == 'invalid-credential') {
+        print(
+            'The supplied auth credential is incorrect, malformed or has expired.');
+      }
+    } catch (e) {
+      print(e);
     }
-  } catch (e) {
-    print(e);
   }
-}
+
   const MeuButao({
     super.key,
     required this.textoBotao,
@@ -63,28 +65,30 @@ Future SignIn() async {
     );
   }
 }
+
 class MeuButao2 extends StatelessWidget {
   final Function()? onTap;
   final String textoBotao;
   final TextEditingController emailController;
   final TextEditingController passwordController;
+  final TextEditingController confirmpasscontrol;
 
   Future SignUp() async {
-    try {
+      if (PasswordConfirmed() == true) {
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'weak-password') {
-        print('A senha fornecida é muito fraca.');
-      } else if (e.code == 'email-already-in-use') {
-        print('A conta já existe para esse email.');
-      } else {
-        print('Ocorreu um erro desconhecido: $e');
-      }
-    } catch (e) {
-      print(e);
+    } else {
+      print("Palavra-passe não é igual");
+    }
+  }
+
+  bool PasswordConfirmed() {
+    if (passwordController.text.trim() == confirmpasscontrol.text.trim()) {
+      return true;
+    } else {
+      return false;
     }
   }
 
@@ -93,6 +97,7 @@ class MeuButao2 extends StatelessWidget {
     required this.textoBotao,
     required this.emailController,
     required this.passwordController,
+    required this.confirmpasscontrol,
     this.onTap,
   }) : super(key: key);
 

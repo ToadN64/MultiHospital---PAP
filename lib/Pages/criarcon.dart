@@ -29,15 +29,16 @@ class _PagiCriaState extends State<PagiCria> {
     super.dispose();
   }
 
-Future iniciarS() async {
-  if (PasswordConfirmed()) {
+  Future iniciarS() async {
+    if (PasswordConfirmed() == true) {
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailcontroler.text.trim(),
         password: passwordcontroler.text.trim(),
       );
+    } else {
+      print("Palavra-passe não é igual");
+    }
   }
-}
-
 
   bool PasswordConfirmed() {
     if (passwordcontroler.text.trim() == confirmpasswordcontroler.text.trim()) {
@@ -111,6 +112,7 @@ Future iniciarS() async {
                   textoBotao: "Criar Conta",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
+                  confirmpasscontrol: confirmpasswordcontroler,
                 ),
                 //não usa Dr.Amigo? Inscreve!
                 const SizedBox(height: 50),
