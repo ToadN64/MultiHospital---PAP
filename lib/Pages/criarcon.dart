@@ -10,57 +10,42 @@ class PagiCria extends StatefulWidget {
   final VoidCallback showPagiLogin;
 
   const PagiCria({Key? key, required this.showPagiLogin}) : super(key: key);
-  //Falta agora enviar os dados ao FireStore 
+  //Falta agora enviar os dados ao FireStore
   @override
   State<PagiCria> createState() => _PagiCriaState();
 }
-
 
 class _PagiCriaState extends State<PagiCria> {
   final emailcontroler = TextEditingController();
   // final nifcontroler = TextEditingController();
   final passwordcontroler = TextEditingController();
+  final confirmpasswordcontroler = TextEditingController();
 
   @override
   void dispose() {
     emailcontroler.dispose();
     passwordcontroler.dispose();
+    confirmpasswordcontroler.dispose();
     super.dispose();
   }
 
 Future iniciarS() async {
-  try {
-    // Cria um novo usuário
-    UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-      email: emailcontroler.text.trim(),
-      password: passwordcontroler.text.trim(),
-    );
-
-    // Verifica se o usuário não é nulo antes de acessar uid
-    if (userCredential.user != null) {
-      // Adiciona informações do usuário ao Firestore
-FirebaseFirestore.instance.collection('Paciente').doc(userCredential.user!.uid).set({
-  'email': emailcontroler.text.trim(),
-  // Adicione aqui outros campos que você deseja salvar
-});
-
-    }
-  } on FirebaseAuthException catch (e) {
-    if (e.code == 'weak-password') {
-      print('A senha fornecida é muito fraca.');
-    } else if (e.code == 'email-already-in-use') {
-      print('A conta já existe para esse email.');
-    } else if (e.code == 'invalid-email') {
-      print('O email fornecido é inválido.');
-    } else {
-      print('Ocorreu um erro desconhecido: $e');
-    }
-  } catch (e) {
-    print(e);
+  if (PasswordConfirmed()) {
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailcontroler.text.trim(),
+        password: passwordcontroler.text.trim(),
+      );
   }
 }
 
 
+  bool PasswordConfirmed() {
+    if (passwordcontroler.text.trim() == confirmpasswordcontroler.text.trim()) {
+      return true;
+    } else {
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,16 +97,23 @@ FirebaseFirestore.instance.collection('Paciente').doc(userCredential.user!.uid).
                   pedido: "Password",
                   Textesconde: true,
                 ),
-                const SizedBox(height: 25),
+                //Confirmar a Password
+                const SizedBox(height: 10),
+                MeuTextField(
+                  controller: confirmpasswordcontroler,
+                  pedido: "Password",
+                  Textesconde: true,
+                ),
                 //butão de iniciar sessao
-                MeuButao(
+                const SizedBox(height: 25),
+                MeuButao2(
                   onTap: iniciarS,
                   textoBotao: "Criar Conta",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
                 ),
-                const SizedBox(height: 50),
                 //não usa Dr.Amigo? Inscreve!
+                const SizedBox(height: 50),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -132,7 +124,7 @@ FirebaseFirestore.instance.collection('Paciente').doc(userCredential.user!.uid).
                     GestureDetector(
                       onTap: widget.showPagiLogin,
                       child: Text(
-                        "Criar Conta",
+                        "Inicia Sessão",
                         style: TextStyle(
                             color: Color.fromARGB(255, 255, 255, 255),
                             fontWeight: FontWeight.bold),
@@ -165,7 +157,7 @@ FirebaseFirestore.instance.collection('Paciente').doc(userCredential.user!.uid).
 //     super.dispose();
 //   }
 
-  //CriarConta
+//CriarConta
 // Future<String?> CriarC(BuildContext context) async {
 //   try {
 //     String selectedDate =
@@ -208,99 +200,99 @@ FirebaseFirestore.instance.collection('Paciente').doc(userCredential.user!.uid).
 //   return null;
 // }
 
-  // @override
-  // Widget build(BuildContext context) {
-  //   return Scaffold(
-  //     backgroundColor: const Color.fromARGB(255, 255, 255, 255),
-  //     body: SafeArea(
-  //       child: Center(
-  //         child: SingleChildScrollView(
-  //           child: Column(
-  //             mainAxisAlignment: MainAxisAlignment.center,
-  //             children: [
-  //               const SizedBox(height: 50),
-  //               //Logo
-  //               const Image(
-  //                 image: AssetImage('assets/images/ami.png'),
-  //                 width: 100,
-  //                 height: 100,
-  //               ),
+// @override
+// Widget build(BuildContext context) {
+//   return Scaffold(
+//     backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+//     body: SafeArea(
+//       child: Center(
+//         child: SingleChildScrollView(
+//           child: Column(
+//             mainAxisAlignment: MainAxisAlignment.center,
+//             children: [
+//               const SizedBox(height: 50),
+//               //Logo
+//               const Image(
+//                 image: AssetImage('assets/images/ami.png'),
+//                 width: 100,
+//                 height: 100,
+//               ),
 
-  //               const SizedBox(height: 50),
-  //               //Olá
-  //               const Padding(
-  //                 padding: EdgeInsets.symmetric(vertical: 8.0),
-  //                 child: Text("Bem-Vindo!",
-  //                     style: TextStyle(
-  //                       color: Colors.black,
-  //                       fontSize: 16,
-  //                     )),
-  //               ),
-  //               //Email textfield
-  //               MeuTextField(
-  //                 controller: emailcontroler,
-  //                 pedido: "Email",
-  //                 Textesconde: false,
-  //               ),
-  //               const SizedBox(height: 10),
-  //               //Nif textfield
-  //               const MeuTextFieldNumerico(),
-  //               const SizedBox(height: 10),
-  //               //Password
-  //               MeuTextField(
-  //                 controller: passwordcontroler,
-  //                 pedido: "Password",
-  //                 Textesconde: true,
-  //               ),
-  //               const SizedBox(height: 10),
-  //               //Data de Nascimento
-  //               const Meu_DateTimePick(
-  //                 pedido: "Data de Nascimento",
-  //               ),
-  //               const SizedBox(height: 10),
-  //               const SizedBox(height: 25),
-  //               //butão de iniciar sessao
-  //               // MeuButao(
-  //               //   onTap: () async {
-  //               //     String? uid = await CriarC(context);
-  //               //     if (uid != null) {
-  //               //       setState(() {
-  //               //         _uid = uid;
-  //               //       });
-  //               //       Navigator.push(
-  //               //         context,
-  //               //         MaterialPageRoute(
-  //               //             builder: (context) => NomeEAvatar(uid: _uid)),
-  //               //       );
-  //               //     }
-  //               //   },
-  //               //   textoBotao: "Criar Conta",
-  //               // ),
-  //               const SizedBox(height: 50),
-  //               //não usa Dr.Amigo? Inscreve!
-  //               const Row(
-  //                 mainAxisAlignment: MainAxisAlignment.center,
-  //                 children: [
-  //                   Text(
-  //                     "Já está inscrito?",
-  //                     style: TextStyle(color: Colors.black),
-  //                   ),
-  //                   SizedBox(width: 4),
-  //                   Text(
-  //                     "Inicia a tua sessão!",
-  //                     style: TextStyle(
-  //                         color: Color.fromARGB(255, 0, 0, 0),
-  //                         fontWeight: FontWeight.bold),
-  //                   ),
-  //                 ],
-  //               )
-  //             ],
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+//               const SizedBox(height: 50),
+//               //Olá
+//               const Padding(
+//                 padding: EdgeInsets.symmetric(vertical: 8.0),
+//                 child: Text("Bem-Vindo!",
+//                     style: TextStyle(
+//                       color: Colors.black,
+//                       fontSize: 16,
+//                     )),
+//               ),
+//               //Email textfield
+//               MeuTextField(
+//                 controller: emailcontroler,
+//                 pedido: "Email",
+//                 Textesconde: false,
+//               ),
+//               const SizedBox(height: 10),
+//               //Nif textfield
+//               const MeuTextFieldNumerico(),
+//               const SizedBox(height: 10),
+//               //Password
+//               MeuTextField(
+//                 controller: passwordcontroler,
+//                 pedido: "Password",
+//                 Textesconde: true,
+//               ),
+//               const SizedBox(height: 10),
+//               //Data de Nascimento
+//               const Meu_DateTimePick(
+//                 pedido: "Data de Nascimento",
+//               ),
+//               const SizedBox(height: 10),
+//               const SizedBox(height: 25),
+//               //butão de iniciar sessao
+//               // MeuButao(
+//               //   onTap: () async {
+//               //     String? uid = await CriarC(context);
+//               //     if (uid != null) {
+//               //       setState(() {
+//               //         _uid = uid;
+//               //       });
+//               //       Navigator.push(
+//               //         context,
+//               //         MaterialPageRoute(
+//               //             builder: (context) => NomeEAvatar(uid: _uid)),
+//               //       );
+//               //     }
+//               //   },
+//               //   textoBotao: "Criar Conta",
+//               // ),
+//               const SizedBox(height: 50),
+//               //não usa Dr.Amigo? Inscreve!
+//               const Row(
+//                 mainAxisAlignment: MainAxisAlignment.center,
+//                 children: [
+//                   Text(
+//                     "Já está inscrito?",
+//                     style: TextStyle(color: Colors.black),
+//                   ),
+//                   SizedBox(width: 4),
+//                   Text(
+//                     "Inicia a tua sessão!",
+//                     style: TextStyle(
+//                         color: Color.fromARGB(255, 0, 0, 0),
+//                         fontWeight: FontWeight.bold),
+//                   ),
+//                 ],
+//               )
+//             ],
+//           ),
+//         ),
+//       ),
+//     ),
+//   );
+// }
 
 // import 'package:flutter/material.dart';
 

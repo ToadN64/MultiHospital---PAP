@@ -1,4 +1,5 @@
 import 'package:dr_amigo/Pages/auth/auth_page.dart';
+import 'package:dr_amigo/Pages/pagiprinci.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 // import 'package:dr_amigo/Pages/loadini.dart';
@@ -15,7 +16,7 @@ class MainPage extends StatelessWidget {
             stream: FirebaseAuth.instance.authStateChanges(),
             builder: (context, snapshot) {
               if (snapshot.hasData) {
-                return AuthPage();
+                return Homepage();
               } else {
                 return AuthPage();
               }
