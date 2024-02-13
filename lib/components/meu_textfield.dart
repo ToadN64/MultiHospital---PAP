@@ -36,16 +36,19 @@ class MeuTextField extends StatelessWidget {
   }
 }
 class MeuTextFieldNumerico extends StatefulWidget {
-  const MeuTextFieldNumerico({super.key});
+  final TextEditingController controller;
+  const MeuTextFieldNumerico({
+    Key? key,
+    required this.controller,
+  }) : super(key: key);
 
   @override
   _MeuTextFieldNumericoState createState() => _MeuTextFieldNumericoState();
 }
 
 class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
-  final TextEditingController controller = TextEditingController();
   final int maxLength = 10;
-  
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -56,7 +59,7 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
           SizedBox(
             width: 600, // Defina a largura máxima que você deseja aqui
             child: TextField(
-              controller: controller,
+              controller: widget.controller,
               maxLength: maxLength,
               keyboardType: TextInputType.number, // Teclado numérico
               inputFormatters: <TextInputFormatter>[
@@ -78,7 +81,7 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
             ),
           ),
           Text(
-            '${controller.text.length}/$maxLength', // Mostra o contador personalizado
+            '${widget.controller.text.length}/$maxLength', // Mostra o contador personalizado
             style: const TextStyle(color: Color.fromARGB(255, 158, 158, 158)),
           ),
         ],
@@ -86,4 +89,5 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
     );
   }
 }
+
 

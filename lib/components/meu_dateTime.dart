@@ -3,10 +3,12 @@ import 'package:intl/intl.dart'; // Importe a biblioteca intl
 
 class Meu_DateTimePick extends StatefulWidget {
   final String pedido;
+  final controler;
 
   const Meu_DateTimePick({
     super.key,
     required this.pedido,
+    required this.controler,
   });
 
   @override
@@ -43,36 +45,19 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
       },
     );
     if (picked != null &&
-        DateFormat('dd/MM/yyyy').format(picked) != _selectedDate) {
+        DateFormat('yyyy-MM-dd').format(picked) != _selectedDate) {
       setState(() {
-        _selectedDate = DateFormat('dd/MM/yyyy').format(picked);
+        _selectedDate = DateFormat('yyyy-MM-dd').format(picked);
+        widget.controler.text = _selectedDate;
       });
     }
-    
   }
-
-// void _showTimePicker(BuildContext context) async {
-//     final TimeOfDay? picked = await showTimePicker(
-//       context: context,
-//       initialTime: TimeOfDay.now(),
-//       builder: (BuildContext context, Widget? child) {
-//         return Theme(
-//           data: ThemeData(primarySwatch: Colors.blue), // Altere para Colors.blue aqui
-//           child: child!,
-//         );
-//       },
-//     );
-//     if (picked != null && picked != TimeOfDay.now()) {
-//       // Faça algo com o tempo escolhido
-//     }
-//   }
-
   Widget myWidget(Widget? child) {
     // Retorne um TimePickerDialog aqui
     return child!;
   }
 
-@override
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),

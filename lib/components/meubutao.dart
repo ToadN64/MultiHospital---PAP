@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -65,41 +66,80 @@ class MeuButao extends StatelessWidget {
     );
   }
 }
-
-class MeuButao2 extends StatelessWidget {
+class MeuButao2 extends StatefulWidget {
   final Function()? onTap;
   final String textoBotao;
   final TextEditingController emailController;
   final TextEditingController passwordController;
   final TextEditingController confirmpasscontrol;
+  final TextEditingController primeironomecontrol;
+  final TextEditingController ultimonomecontrol;
+  final TextEditingController datanascicontrol;
+  final TextEditingController nifcontrol;
 
-  Future SignUp() async {
-      if (PasswordConfirmed() == true) {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
+  const MeuButao2({
+    Key? key,
+    required this.onTap,
+    required this.textoBotao,
+    required this.emailController,
+    required this.passwordController,
+    required this.confirmpasscontrol,
+    required this.primeironomecontrol,
+    required this.ultimonomecontrol,
+    required this.nifcontrol,
+    required this.datanascicontrol,
+  }) : super(key: key);
+
+  @override
+  _MeuButao2State createState() => _MeuButao2State();
+}
+
+class _MeuButao2State extends State<MeuButao2> {
+Future SignUp() async {
+  if (PasswordConfirmed() == true) {
+    //Criar Utilizador
+    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: widget.emailController.text.trim(),
+      password: widget.passwordController.text.trim(),
+    );
+    //Adicionar Informações ao User
+    try {
+      // List<String> dateParts = widget.datanascicontrol.text.trim().split('/');
+      // String formattedDate = '${dateParts[2]}"-"${dateParts[1]}"-"${dateParts[0]}';
+      DateTime parsedDate = DateTime.parse(widget.datanascicontrol.text);
+      AddInfoUser(
+        widget.primeironomecontrol.text.trim(),
+        widget.ultimonomecontrol.text.trim(),
+        parsedDate,
+        widget.nifcontrol.text.trim(), 
+        widget.emailController.text.trim(),
       );
-    } else {
-      print("Palavra-passe não é igual");
+    } catch (e) {
+      print("Formato de data inválido");
     }
+  } else {
+    print("Palavra-passe não é igual");
+  }
+}
+
+
+  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
+    await FirebaseFirestore.instance.collection("Paciente").add({
+      "Primeiro Nome": primeinome,
+      "Ultimo Nome": ultinome,
+      "Data Nascimento": datanasci,
+      "Nif": nif,
+      "Email": email,
+    });
   }
 
   bool PasswordConfirmed() {
-    if (passwordController.text.trim() == confirmpasscontrol.text.trim()) {
+    if (widget.passwordController.text.trim() == widget.confirmpasscontrol.text.trim()) {
       return true;
     } else {
       return false;
     }
   }
-
-  const MeuButao2({
-    Key? key,
-    required this.textoBotao,
-    required this.emailController,
-    required this.passwordController,
-    required this.confirmpasscontrol,
-    this.onTap,
-  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +157,7 @@ class MeuButao2 extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                textoBotao,
+                widget.textoBotao,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -131,3 +171,5 @@ class MeuButao2 extends StatelessWidget {
     );
   }
 }
+
+

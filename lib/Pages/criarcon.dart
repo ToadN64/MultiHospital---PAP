@@ -20,24 +20,58 @@ class _PagiCriaState extends State<PagiCria> {
   // final nifcontroler = TextEditingController();
   final passwordcontroler = TextEditingController();
   final confirmpasswordcontroler = TextEditingController();
+  final primeironomecontroler = TextEditingController();
+  final ultimonomecontroler = TextEditingController();
+  final nifcontroler = TextEditingController();
+  final datanascicontroler = TextEditingController();
 
   @override
   void dispose() {
     emailcontroler.dispose();
     passwordcontroler.dispose();
     confirmpasswordcontroler.dispose();
+    primeironomecontroler.dispose();
+    ultimonomecontroler.dispose();
+    nifcontroler.dispose();
+    datanascicontroler.dispose();
     super.dispose();
   }
 
   Future iniciarS() async {
     if (PasswordConfirmed() == true) {
+      //Criar Utilizador
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailcontroler.text.trim(),
         password: passwordcontroler.text.trim(),
       );
+      //Adicionar Informações ao User
+      try {
+        // List<String> dateParts = datanascicontroler.text.trim().split('/');
+        // String formattedDate = '${dateParts[2]}-${dateParts[1]}-${dateParts[0]}';
+        DateTime parsedDate = DateTime.parse(datanascicontroler.text);
+        AddInfoUser(
+          primeironomecontroler.text.trim(),
+          ultimonomecontroler.text.trim(),
+          parsedDate,
+          nifcontroler.text.trim(), 
+          emailcontroler.text.trim(),
+        );
+      } catch (e) {
+        print("Formato de data inválido");
+      }
     } else {
       print("Palavra-passe não é igual");
     }
+  }
+
+  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
+    await FirebaseFirestore.instance.collection("Paciente").add({
+      "Primeiro Nome": primeinome,
+      "Ultimo Nome": ultinome,
+      "Data Nascimento": datanasci,
+      "Nif": nif,
+      "Email": email,
+    });
   }
 
   bool PasswordConfirmed() {
@@ -47,8 +81,7 @@ class _PagiCriaState extends State<PagiCria> {
       return false;
     }
   }
-
-  @override
+@override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.blue[300],
@@ -60,14 +93,13 @@ class _PagiCriaState extends State<PagiCria> {
               children: [
                 const SizedBox(height: 50),
                 //Logo
-                const Image(
-                  image: AssetImage('assets/images/ami.png'),
-                  width: 100,
-                  height: 100,
-                ),
-
-                const SizedBox(height: 50),
+                // const Image(
+                //   image: AssetImage('assets/images/ami.png'),
+                //   width: 100,
+                //   height: 100,
+                // ),
                 //Olá De novo
+                const SizedBox(height: 50),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
                   child: Text("Bem-Vindo!",
@@ -77,21 +109,37 @@ class _PagiCriaState extends State<PagiCria> {
                       )),
                 ),
                 //Email textfield
-
                 MeuTextField(
                   controller: emailcontroler,
                   pedido: "Email",
                   Textesconde: false,
                 ),
-                const SizedBox(height: 10),
                 //Nif textfield
-                const MeuTextFieldNumerico(),
                 const SizedBox(height: 10),
+                MeuTextFieldNumerico(
+                  controller: nifcontroler,
+                ),
+                //Primeiro Nome
+                const SizedBox(height: 10),
+                MeuTextField(
+                  controller: primeironomecontroler,
+                  pedido: "Primeiro Nome",
+                  Textesconde: false,
+                ),
+                //Ultimo Nome
+                const SizedBox(height: 10),
+                MeuTextField(
+                  controller: ultimonomecontroler,
+                  pedido: "Ultimo Nome",
+                  Textesconde: false,
+                ),
                 //Data de Nascimento
-                const Meu_DateTimePick(
+                const SizedBox(height: 10),
+                Meu_DateTimePick(
+                  controler: datanascicontroler,
                   pedido: "Data de Nascimento",
                 ),
-                //Password~
+                //Password
                 const SizedBox(height: 10),
                 MeuTextField(
                   controller: passwordcontroler,
@@ -102,7 +150,7 @@ class _PagiCriaState extends State<PagiCria> {
                 const SizedBox(height: 10),
                 MeuTextField(
                   controller: confirmpasswordcontroler,
-                  pedido: "Password",
+                  pedido: "Confirma a Password",
                   Textesconde: true,
                 ),
                 //butão de iniciar sessao
@@ -113,6 +161,10 @@ class _PagiCriaState extends State<PagiCria> {
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
                   confirmpasscontrol: confirmpasswordcontroler,
+                  nifcontrol: nifcontroler,
+                  primeironomecontrol: primeironomecontroler,
+                  ultimonomecontrol: ultimonomecontroler,
+                  datanascicontrol: datanascicontroler,
                 ),
                 //não usa Dr.Amigo? Inscreve!
                 const SizedBox(height: 50),
@@ -141,6 +193,7 @@ class _PagiCriaState extends State<PagiCria> {
       ),
     );
   }
+
 }
 
 // class _PagiCriaState extends State<PagiCria> {

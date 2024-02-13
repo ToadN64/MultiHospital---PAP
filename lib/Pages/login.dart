@@ -26,10 +26,11 @@ class _PagiLoginState extends State<PagiLogin> {
   void dispose() {
     emailcontroler.dispose();
     passwordcontroler.dispose();
+    nifcontroler.dispose();
     super.dispose();
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.blue[300],
@@ -57,7 +58,6 @@ class _PagiLoginState extends State<PagiLogin> {
                         fontSize: 16,
                       )),
                 ),
-
                 //Email textfield
                 MeuTextField(
                   controller: emailcontroler,
@@ -66,7 +66,9 @@ class _PagiLoginState extends State<PagiLogin> {
                 ),
                 const SizedBox(height: 10),
                 //Nif textfield
-                const MeuTextFieldNumerico(),
+                MeuTextFieldNumerico(
+                  controller: nifcontroler,
+                ),
                 const SizedBox(height: 10),
                 //Password~
                 MeuTextField(
@@ -123,4 +125,5 @@ class _PagiLoginState extends State<PagiLogin> {
       ),
     );
   }
+
 }
