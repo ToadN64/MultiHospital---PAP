@@ -42,6 +42,7 @@ class _MyHomePageState extends State<Homepage> {
               child: Text("Sair Sessão"),
             ),
             //Listagem de Nome
+            //TO-DO: Alterar o fundo para branco 
             Expanded(
               child: FutureBuilder(
                 future: getDocId(),
