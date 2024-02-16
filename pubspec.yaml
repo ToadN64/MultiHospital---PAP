@@ -69,6 +69,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/ami.png
+  fonts:
+    - family: Rubik
+      fonts:
+        - asset: fonte/static/Rubik-Regular.ttf
+        - asset: fonte/static/Rubik-Bold.ttf
+          weight: 700
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

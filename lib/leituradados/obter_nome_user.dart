@@ -17,7 +17,7 @@ class TerNomeUser extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.done) {
             Map<String, dynamic> data =
             snapshot.data!.data() as Map<String, dynamic>;
-          return Text("Primeiro Nome: ${data['Primeiro Nome']}");
+          return Text("Olá ${data['Primeiro Nome']}");
         } else{
           return Text(
               'Erro: ${snapshot.error}'); // Mostrar mensagem de erro se algo der errado

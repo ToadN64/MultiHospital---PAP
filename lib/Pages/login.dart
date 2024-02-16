@@ -30,10 +30,10 @@ class _PagiLoginState extends State<PagiLogin> {
     super.dispose();
   }
 
-@override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue[300],
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -105,14 +105,16 @@ class _PagiLoginState extends State<PagiLogin> {
                   children: [
                     Text(
                       "Não está inscrito? ",
-                      style: TextStyle(color: Colors.white),
+                      style:
+                          TextStyle(color: Colors.blue), // Alterado para azul
                     ),
                     GestureDetector(
                       onTap: widget.showCriarConta,
                       child: Text(
                         "Regista-se!",
                         style: TextStyle(
-                            color: Color.fromARGB(255, 255, 255, 255),
+                            color:
+                                Colors.blue[900], // Alterado para azul escuro
                             fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -125,5 +127,4 @@ class _PagiLoginState extends State<PagiLogin> {
       ),
     );
   }
-
 }

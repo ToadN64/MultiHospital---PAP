@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
         // ... outros locais que você deseja suportar
       ],
       theme: ThemeData(
-        primarySwatch: Colors.blue,
+        primaryColor: Colors.blue,
       ),
     );
   }

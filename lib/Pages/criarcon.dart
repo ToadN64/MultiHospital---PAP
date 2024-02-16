@@ -53,7 +53,7 @@ class _PagiCriaState extends State<PagiCria> {
           primeironomecontroler.text.trim(),
           ultimonomecontroler.text.trim(),
           parsedDate,
-          nifcontroler.text.trim(), 
+          nifcontroler.text.trim(),
           emailcontroler.text.trim(),
         );
       } catch (e) {
@@ -64,7 +64,8 @@ class _PagiCriaState extends State<PagiCria> {
     }
   }
 
-  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
+  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
+      String nif, String email) async {
     await FirebaseFirestore.instance.collection("Paciente").add({
       "Primeiro Nome": primeinome,
       "Ultimo Nome": ultinome,
@@ -81,10 +82,11 @@ class _PagiCriaState extends State<PagiCria> {
       return false;
     }
   }
-@override
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue[300],
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -102,11 +104,15 @@ class _PagiCriaState extends State<PagiCria> {
                 const SizedBox(height: 50),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text("Bem-Vindo!",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                      )),
+                  child: Text(
+                    "Bem-Vindo!",
+                    style: TextStyle(
+                      color: Colors.blue,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Rubik', 
+                    ),
+                  ),
                 ),
                 //Email textfield
                 MeuTextField(
@@ -173,14 +179,15 @@ class _PagiCriaState extends State<PagiCria> {
                   children: [
                     Text(
                       "Já está inscrito? ",
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(color: Colors.blue), // Mantido como azul
                     ),
                     GestureDetector(
                       onTap: widget.showPagiLogin,
                       child: Text(
                         "Inicia Sessão",
                         style: TextStyle(
-                            color: Color.fromARGB(255, 255, 255, 255),
+                            color:
+                                Colors.blue[900], // Alterado para azul escuro
                             fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -193,6 +200,4 @@ class _PagiCriaState extends State<PagiCria> {
       ),
     );
   }
-
 }
-
