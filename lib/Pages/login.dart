@@ -82,7 +82,7 @@ class _PagiLoginState extends State<PagiLogin> {
                   padding: EdgeInsets.symmetric(horizontal: 25.0),
                   child: Container(
                     width:
-                        600, // A mesma largura que você definiu para o TextField
+                        600, 
                     alignment: Alignment.centerLeft,
                     child: Text(
                       "Esqueceu da sua Password?",
@@ -106,7 +106,7 @@ class _PagiLoginState extends State<PagiLogin> {
                     Text(
                       "Não está inscrito? ",
                       style:
-                          TextStyle(color: Colors.blue), // Alterado para azul
+                          TextStyle(color: Colors.blue), 
                     ),
                     GestureDetector(
                       onTap: widget.showCriarConta,
@@ -114,7 +114,7 @@ class _PagiLoginState extends State<PagiLogin> {
                         "Regista-se!",
                         style: TextStyle(
                             color:
-                                Colors.blue[900], // Alterado para azul escuro
+                                Colors.blue[900], 
                             fontWeight: FontWeight.bold),
                       ),
                     ),

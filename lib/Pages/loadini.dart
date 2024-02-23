@@ -1,6 +1,6 @@
 import 'package:dr_amigo/Pages/auth/main_page.dart';
 import 'package:flutter/material.dart';
-// import 'package:dr_amigo/Pages/criarcon.dart'; // Importe o arquivo login.dart
+// import 'package:dr_amigo/Pages/criarcon.dart'; 
 
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});

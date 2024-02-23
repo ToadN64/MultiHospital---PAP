@@ -41,7 +41,7 @@ class MeuButao extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
       child: SizedBox(
-        width: 600, // A mesma largura que o TextField
+        width: 600, 
         child: GestureDetector(
           onTap: SignIn,
           child: Container(

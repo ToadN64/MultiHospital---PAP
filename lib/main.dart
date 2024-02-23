@@ -28,8 +28,8 @@ class MyApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [
-        Locale('pt', 'PT'), // Português de Portugal
-        // ... outros locais que você deseja suportar
+        Locale('pt', 'PT'), // Linguagem que irá ter suporte
+        
       ],
       theme: ThemeData(
         primaryColor: Colors.blue,

@@ -17,7 +17,7 @@ class MeuTextField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
       child: SizedBox(
-        width: 600, // Defina a largura máxima que você deseja aqui
+        width: 600, 
         child: TextField(
           controller: controller,
           obscureText: Textesconde,
@@ -57,7 +57,7 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
         alignment: Alignment.bottomRight,
         children: <Widget>[
           SizedBox(
-            width: 600, // Defina a largura máxima que você deseja aqui
+            width: 600, 
             child: TextField(
               controller: widget.controller,
               maxLength: maxLength,

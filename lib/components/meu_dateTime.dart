@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; // Importe a biblioteca intl
+import 'package:intl/intl.dart'; 
 
 class Meu_DateTimePick extends StatefulWidget {
   final String pedido;
@@ -30,15 +30,15 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
       initialDate: DateTime.now(),
       firstDate: DateTime(1800),
       lastDate: DateTime(2025),
-      locale: const Locale('pt', 'PT'), // Adicione esta linha
+      locale: const Locale('pt', 'PT'), 
       builder: (BuildContext context, Widget? child) {
         return Theme(
           data: ThemeData(
             colorScheme: ThemeData().colorScheme.copyWith(
-                  primary: Colors.blue, // Altere para Colors.blue aqui
+                  primary: Colors.blue, 
                 ),
             dialogBackgroundColor:
-                Colors.white, // Altere para Colors.white aqui
+                Colors.white, 
           ),
           child: child!,
         );
@@ -53,7 +53,7 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
     }
   }
   Widget myWidget(Widget? child) {
-    // Retorne um TimePickerDialog aqui
+    // Devolve o TimePickerDialog 
     return child!;
   }
 
@@ -62,12 +62,12 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
       child: SizedBox(
-        width: 600, // Defina a largura máxima que você deseja aqui
+        width: 600, 
         child: TextField(
           readOnly: true,
           onTap: () => _showDatePicker(context),
           controller: TextEditingController(
-            text: _selectedDate, // Agora exibe o texto selecionado ou a data
+            text: _selectedDate, 
           ),
           decoration: const InputDecoration(
             enabledBorder: OutlineInputBorder(

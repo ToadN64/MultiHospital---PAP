@@ -12,7 +12,7 @@ class TerNomeUser extends StatelessWidget {
 
     return FutureBuilder<DocumentSnapshot>(
       future:
-          users.doc(documentId).get(), // Você precisa fornecer seu Future aqui
+          users.doc(documentId).get(), 
       builder: ((context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done) {
             Map<String, dynamic> data =
@@ -20,7 +20,7 @@ class TerNomeUser extends StatelessWidget {
           return Text("Olá ${data['Primeiro Nome']}");
         } else{
           return Text(
-              'Erro: ${snapshot.error}'); // Mostrar mensagem de erro se algo der errado
+              'Erro: ${snapshot.error}'); // Mostra mensagem de erro 
         } 
       }),
     );

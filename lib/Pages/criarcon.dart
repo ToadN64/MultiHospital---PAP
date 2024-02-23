@@ -10,7 +10,6 @@ class PagiCria extends StatefulWidget {
   final VoidCallback showPagiLogin;
 
   const PagiCria({Key? key, required this.showPagiLogin}) : super(key: key);
-  //Falta agora enviar os dados ao FireStore
   @override
   State<PagiCria> createState() => _PagiCriaState();
 }
@@ -39,12 +38,12 @@ class _PagiCriaState extends State<PagiCria> {
 
   Future iniciarS() async {
     if (PasswordConfirmed() == true) {
-      //Criar Utilizador
+      //Cria Um Paciente
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailcontroler.text.trim(),
         password: passwordcontroler.text.trim(),
       );
-      //Adicionar Informações ao User
+      //Adicionar Informações ao Paciente
       try {
         // List<String> dateParts = datanascicontroler.text.trim().split('/');
         // String formattedDate = '${dateParts[2]}-${dateParts[1]}-${dateParts[0]}';
@@ -100,7 +99,7 @@ class _PagiCriaState extends State<PagiCria> {
                 //   width: 100,
                 //   height: 100,
                 // ),
-                //Olá De novo
+                //Boas Vindas
                 const SizedBox(height: 50),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
@@ -172,7 +171,7 @@ class _PagiCriaState extends State<PagiCria> {
                   ultimonomecontrol: ultimonomecontroler,
                   datanascicontrol: datanascicontroler,
                 ),
-                //não usa Dr.Amigo? Inscreve!
+                //Já tem o Dr.Amigo? Inicia Sessão!
                 const SizedBox(height: 50),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -187,7 +186,7 @@ class _PagiCriaState extends State<PagiCria> {
                         "Inicia Sessão",
                         style: TextStyle(
                             color:
-                                Colors.blue[900], // Alterado para azul escuro
+                                Colors.blue[900], 
                             fontWeight: FontWeight.bold),
                       ),
                     ),
