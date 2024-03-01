@@ -77,15 +77,15 @@ class _MyHomePageState extends State<Homepage> {
 
             tabs: const [
               GButton(
-                icon: Icons.home,
+                icon: Icons.home_rounded,
                 text: "Home",
               ),
               GButton(
-                icon: Icons.chat_bubble,
+                icon: Icons.chat_bubble_rounded,
                 text: "Social",
               ),
               GButton(
-                icon: Icons.local_hospital,
+                icon: Icons.local_hospital_rounded,
                 text: "MultiHospital",
               ),
               GButton(
