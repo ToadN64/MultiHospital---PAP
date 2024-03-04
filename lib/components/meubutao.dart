@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dr_amigo/components/meu_textfield.dart';
+import 'package:dr_amigo/functions/nif_validator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -96,7 +98,7 @@ class MeuButao2 extends StatefulWidget {
 
 class _MeuButao2State extends State<MeuButao2> {
 Future SignUp() async {
-  if (PasswordConfirmed() == true) {
+  if (PasswordConfirmed() == true && isValidNIF(widget.nifcontrol.text.trim())) {
     //Criar Utilizador
     await FirebaseAuth.instance.createUserWithEmailAndPassword(
       email: widget.emailController.text.trim(),
@@ -104,8 +106,6 @@ Future SignUp() async {
     );
     //Adicionar Informações ao User
     try {
-      // List<String> dateParts = widget.datanascicontrol.text.trim().split('/');
-      // String formattedDate = '${dateParts[2]}"-"${dateParts[1]}"-"${dateParts[0]}';
       DateTime parsedDate = DateTime.parse(widget.datanascicontrol.text);
       AddInfoUser(
         widget.primeironomecontrol.text.trim(),
@@ -118,9 +118,15 @@ Future SignUp() async {
       print("Formato de data inválido");
     }
   } else {
-    print("Palavra-passe não é igual");
+    if (!isValidNIF(widget.nifcontrol.text.trim())) {
+      print("NIF inválido");
+    }
+    if (!PasswordConfirmed()) {
+      print("Palavra-passe não é igual");
+    }
   }
 }
+
 
 
   Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
@@ -172,4 +178,4 @@ Future SignUp() async {
   }
 }
 
-
+//Todo: Acionar o verificador de NIF

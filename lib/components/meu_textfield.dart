@@ -1,3 +1,4 @@
+import 'package:dr_amigo/functions/nif_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -47,7 +48,7 @@ class MeuTextFieldNumerico extends StatefulWidget {
 }
 
 class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
-  final int maxLength = 10;
+  final int maxLength = 9;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +62,10 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
             child: TextField(
               controller: widget.controller,
               maxLength: maxLength,
-              keyboardType: TextInputType.number, // Teclado numérico
+              keyboardType: TextInputType.number, 
               inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.digitsOnly // Aceita apenas números
-              ], // Formato de entrada
+                FilteringTextInputFormatter.digitsOnly 
+              ], 
               decoration: const InputDecoration(
                 enabledBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
@@ -73,15 +74,18 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
                 fillColor: Colors.white,
                 filled: true,
                 hintText: "NIF",
-                counterText: '', // Esconde o contador padrão
+                counterText: '', 
               ),
               onChanged: (value) {
-                setState(() {}); // Atualiza o estado para refletir a mudança no contador
+                if (!isValidNIF(value)) {
+                  // Handle invalid NIF here
+                }
+                setState(() {}); 
               },
             ),
           ),
           Text(
-            '${widget.controller.text.length}/$maxLength', // Mostra o contador personalizado
+            '${widget.controller.text.length}/$maxLength', 
             style: const TextStyle(color: Color.fromARGB(255, 158, 158, 158)),
           ),
         ],
