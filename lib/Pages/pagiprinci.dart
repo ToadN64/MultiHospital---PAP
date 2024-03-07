@@ -7,6 +7,8 @@ import 'package:dr_amigo/leituradados/obter_nome_user.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:audioplayers/audioplayers.dart';
+
 
 class Homepage extends StatefulWidget {
   const Homepage({Key? key}) : super(key: key);
@@ -18,6 +20,7 @@ class Homepage extends StatefulWidget {
 class _MyHomePageState extends State<Homepage> {
   final user = FirebaseAuth.instance.currentUser!;
   int _currentIndex = 0;
+  // AudioPlayer audioPlayer = AudioPlayer();
 
   //Documentar ID's
   List<String> docuIDs = [];
@@ -31,14 +34,19 @@ class _MyHomePageState extends State<Homepage> {
           }),
         );
   }
-//Isto é um template de como vai ficar
 
-  // void _onItemTapped(int index) {
-  //   setState(() {
-  //     _selectedIndex = index;
-  //     // Adicione o código para lidar com a seleção aqui
-  //   });
-  // }
+// void playMusic() async {
+//   await audioPlayer.setVolume(0.6);  
+//   await audioPlayer.setReleaseMode(ReleaseMode.LOOP);  
+
+//   int result = await audioPlayer.play('assets/audio/miiverse.mp3');
+//   if (result == 1) {
+//     // sucesso!
+//   } else {
+//     print('Erro ao tocar música');
+//   }
+// }
+
 
   final List<Widget> _pages = [
     UserHome(),
@@ -46,6 +54,12 @@ class _MyHomePageState extends State<Homepage> {
     MultiH(),
     Defi(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // playMusic();  // Chame a função aqui
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +112,8 @@ class _MyHomePageState extends State<Homepage> {
       ),
     );
   }
+}
+
 
   // Widget _buildIcon(IconData iconData, String text, int index) {
   //   return CircleAvatar(
@@ -106,7 +122,6 @@ class _MyHomePageState extends State<Homepage> {
   //     child: Icon(iconData, color: _selectedIndex == index ? Colors.blue : Colors.white),
   //   );
   // }
-}
 //mainAxisAlignment: MainAxisAlignment.center,
 //children: [
 // Text("Iniciado a Sessão como: " + user.email!),
