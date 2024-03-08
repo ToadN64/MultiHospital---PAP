@@ -7,7 +7,7 @@ import 'package:dr_amigo/leituradados/obter_nome_user.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
-import 'package:audioplayers/audioplayers.dart';
+// import 'package:audioplayers/audioplayers.dart';
 
 
 class Homepage extends StatefulWidget {

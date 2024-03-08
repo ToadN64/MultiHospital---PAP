@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dr_amigo/components/alert.dart';
 import 'package:dr_amigo/components/meu_textfield.dart';
 import 'package:dr_amigo/functions/nif_validator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -119,10 +120,11 @@ Future SignUp() async {
     }
   } else {
     if (!isValidNIF(widget.nifcontrol.text.trim())) {
-      print("NIF inválido");
+      ScaffoldMessenger.of(context).showSnackBar(customSnackBar('NIF Invalido '));
+
     }
     if (!PasswordConfirmed()) {
-      print("Palavra-passe não é igual");
+     ScaffoldMessenger.of(context).showSnackBar(customSnackBar('Palavra-passe não igual'));
     }
   }
 }
