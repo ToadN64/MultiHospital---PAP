@@ -1,40 +1,93 @@
+import "package:cloud_firestore/cloud_firestore.dart";
 import "package:dr_amigo/Pages/screens/CriarPostScreen.dart";
+import "package:dr_amigo/components/meu_textfield.dart";
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
+import "package:flutter/rendering.dart";
 
-class SocialH extends StatelessWidget {
+class SocialH extends StatefulWidget {
   const SocialH({Key? key}) : super(key: key);
 
   @override
+  _SocialHState createState() => _SocialHState();
+}
+
+class _SocialHState extends State<SocialH> {
+  //Utilizador
+  final User = FirebaseAuth.instance.currentUser!;
+  //texto
+  final textControl = TextEditingController();
+  //Sair da Conta
+  void signOut() {
+    FirebaseAuth.instance.signOut();
+  }
+
+  //Postar
+  void Postar() {}
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.white,
-        child: Image.asset("assets/images/ami.png"),
-        //Alterar isto para melhor
-        onPressed: () {
-          showDialog(
-            context: context,
-            barrierDismissible: false,  // Impede que o diálogo seja fechado ao tocar fora dele
-            builder: (BuildContext context) {
-              return AlertDialog(
-                content: Container(
-                  width: 300,
-                  height: 400,
-                  child: CriarPostScreen()),
-                actions: <Widget>[
-                  TextButton(
-                    child: const Text('Fechar'),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
+      appBar: AppBar(
+        title: Text("Muro"),
+        actions: [
+          IconButton(
+            onPressed: signOut,
+            icon: Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Column(
+          children: [
+            //Muro
+            Expanded(
+              child: StreamBuilder(
+                stream: FirebaseFirestore.instance
+                    .collection("Posts")
+                    .orderBy(
+                      "Data",
+                      descending: false,
+                    )
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasData) {
+                    return ListView.builder(
+                      itemBuilder: (context, index) {
+                        //Ter mensagem
+                        final post = snapshot.data!.docs[index];
+                        return;
+                        //TODO: Concluir o Social e melhorar os pop ups e o aspeto visual da aplicação
+                      },
+                    );
+                  }
+                },
+              ),
+            ),
+
+            //Publicar
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: MeuTextField(
+                      controller: textControl,
+                      pedido: "O que estás a pensar?",
+                      Textesconde: false,
+                    ),
                   ),
+                  //Postar
+                  IconButton(
+                      onPressed: Postar,
+                      icon: const Icon(Icons.arrow_circle_up))
                 ],
-              );
-            },
-          );
-        },
+              ),
+            ),
+            //logado como
+            Text("Logado como:" + User.email!),
+          ],
+        ),
       ),
     );
   }
 }
-
