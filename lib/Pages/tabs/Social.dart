@@ -32,6 +32,7 @@ class _SocialHState extends State<SocialH> {
         "Nome": User.email,
         "Message": textControl.text,
         "Tempo": Timestamp.now(),
+        "Likes": (),
       });
     }
     //clear the textfield
@@ -75,6 +76,8 @@ class _SocialHState extends State<SocialH> {
                         return MuroPost(
                           message: post['Message'],
                           usernome: post['Nome'],
+                          PostId: post.id,
+                          likes: List<String>.from(post['Likes'] ?? []),
                         );
                         //TODO: Concluir o Social e melhorar os pop ups e o aspeto visual da aplicação
                       },
