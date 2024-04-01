@@ -54,61 +54,76 @@ class _MuroPostState extends State<MuroPost> {
     }
   }
 
-  //TODO: Fazer o Perfil do Utilizador, comentarios, apagar os posts e tbm fazer o wrap quando um limite de caracteres for demasiado longo
+  //TODO: Terminar os likes (4:08)
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(12)),
-      margin: EdgeInsets.only(top: 25, left: 25, right: 25),
-      padding: EdgeInsets.all(25),
-      child: Row(
-        children: [
-          //Foto de perfil
-          // Container(
-          //   decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[400]),
-          //   padding: EdgeInsets.all(10),
-          //   child: Icon(Icons.person, color: Colors.white)
-          // ),
-          //Likes
-          Column(
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        int charsPerLine;
+        if (constraints.maxWidth > 800) {
+          charsPerLine = 60; // adjust as needed
+        } else {
+          charsPerLine = 30;
+        }
+        return Container(
+          decoration: BoxDecoration(
+              color: Colors.white, borderRadius: BorderRadius.circular(12)),
+          margin: EdgeInsets.only(top: 25, left: 25, right: 25),
+          padding: EdgeInsets.all(25),
+          child: Row(
             children: [
-              //Like Button
-              LikeButao(isLiked: isLiked, onTap: toggleLike),
-              const SizedBox(height: 5),
-              //Like Count
-              Text(widget.likes.length.toString(),
-              style: TextStyle(color: Colors.grey),
+              //Foto de perfil
+              // Container(
+              //   decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[400]),
+              //   padding: EdgeInsets.all(10),
+              //   child: Icon(Icons.person, color: Colors.white)
+              // ),
+              //Likes
+              Column(
+                children: [
+                  //Like Button
+                  LikeButao(isLiked: isLiked, onTap: toggleLike),
+                  const SizedBox(height: 5),
+                  //Like Count
+                  Text(widget.likes.length.toString(),
+                  style: TextStyle(color: Colors.grey),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(width: 20),
+              const SizedBox(width: 20),
 
-          //Post e user
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.usernome,
-                style: TextStyle(color: Colors.grey[500]),
+              //Post e user
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.usernome,
+                    style: TextStyle(color: Colors.grey[500]),
+                  ),
+                  ..._splitIntoLines(widget.message, charsPerLine).map((line) => Text(line)).toList(),
+                ],
               ),
-              ..._splitIntoLines(widget.message, 5).map((line) => Text(line)).toList(),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-List<String> _splitIntoLines(String text, int wordsPerLine) {
-  List<String> words = text.split(' ');
-  List<String> lines = <String>[];
-  for (var i = 0; i < words.length; i += wordsPerLine) {
-    int end = (i + wordsPerLine < words.length) ? i + wordsPerLine : words.length;
-    lines.add(words.sublist(i, end).join(' '));
+  List<String> _splitIntoLines(String text, int charsPerLine) {
+    List<String> lines = <String>[];
+    while (text.length > charsPerLine) {
+      int end = charsPerLine;
+      while (end > 0 && text[end] != ' ') {
+        end--;
+      }
+      if (end == 0) {
+        end = charsPerLine;
+      }
+      lines.add(text.substring(0, end) + ' ');
+      text = text.substring(end).trim();
+    }
+    lines.add(text);
+    return lines;
   }
-  return lines;
 }
-
-}
-

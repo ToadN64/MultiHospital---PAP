@@ -99,7 +99,7 @@ class _SocialHState extends State<SocialH> {
               child: Row(
                 children: [
                   Expanded(
-                    child: MeuTextField(
+                    child: MeuTextFieldcomEnter(
                       controller: textControl,
                       pedido: "O que estás a pensar?",
                       Textesconde: false,

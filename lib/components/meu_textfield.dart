@@ -93,5 +93,42 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
     );
   }
 }
+class MeuTextFieldcomEnter extends StatelessWidget {
+  final controller;
+  final String pedido;
+  final bool Textesconde;
+
+  const MeuTextFieldcomEnter({
+    super.key,
+    required this.controller,
+    required this.pedido,
+    required this.Textesconde,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+      child: SizedBox(
+        width: 600, 
+        child: TextField(
+          controller: controller,
+          obscureText: Textesconde,
+          keyboardType: TextInputType.multiline,
+          maxLines: null,
+          decoration: InputDecoration(
+            enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+            focusedBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+            fillColor: Colors.white,
+            filled: true,
+            hintText: pedido,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 
