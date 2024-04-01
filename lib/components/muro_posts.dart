@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dr_amigo/components/like_but.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -7,14 +8,14 @@ class MuroPost extends StatefulWidget {
   final String usernome;
   final String PostId;
   final List<String> likes;
-  // final String time;
+
   const MuroPost({
-    super.key,
+    Key? key,
     required this.message,
     required this.usernome,
     required this.PostId,
     required this.likes,
-  });
+  }) : super(key: key);
 
   @override
   State<MuroPost> createState() => _MuroPostState();
@@ -31,7 +32,29 @@ class _MuroPostState extends State<MuroPost> {
     super.initState();
     isLiked = widget.likes.contains(User.email);
   }
-//TODO: Terminar os likes (4:08)
+
+  //Ativar o like
+  void toggleLike() {
+    setState(() {
+      isLiked = !isLiked;
+    });
+    //Accesso a Base de Dados
+    DocumentReference postsRef =
+        FirebaseFirestore.instance.collection('Posts').doc(widget.PostId);
+    if (isLiked) {
+      //Se o post tiver like, adicionar o email do user para os likes
+      postsRef.update({
+        "Likes": FieldValue.arrayUnion([User.email])
+      });
+    } else {
+      //Se não deixar de ter like, o user é removidos dos fields dos "Likes"
+      postsRef.update({
+        "Likes": FieldValue.arrayRemove([User.email])
+      });
+    }
+  }
+
+  //TODO: Fazer o Perfil do Utilizador, comentarios, apagar os posts e tbm fazer o wrap quando um limite de caracteres for demasiado longo
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -51,8 +74,12 @@ class _MuroPostState extends State<MuroPost> {
           Column(
             children: [
               //Like Button
-              LikeButao(isLiked: false, onTap: () {}),
+              LikeButao(isLiked: isLiked, onTap: toggleLike),
+              const SizedBox(height: 5),
               //Like Count
+              Text(widget.likes.length.toString(),
+              style: TextStyle(color: Colors.grey),
+              ),
             ],
           ),
           const SizedBox(width: 20),
@@ -65,11 +92,23 @@ class _MuroPostState extends State<MuroPost> {
                 widget.usernome,
                 style: TextStyle(color: Colors.grey[500]),
               ),
-              Text(widget.message)
+              ..._splitIntoLines(widget.message, 5).map((line) => Text(line)).toList(),
             ],
           ),
         ],
       ),
     );
   }
+
+List<String> _splitIntoLines(String text, int wordsPerLine) {
+  List<String> words = text.split(' ');
+  List<String> lines = <String>[];
+  for (var i = 0; i < words.length; i += wordsPerLine) {
+    int end = (i + wordsPerLine < words.length) ? i + wordsPerLine : words.length;
+    lines.add(words.sublist(i, end).join(' '));
+  }
+  return lines;
 }
+
+}
+
