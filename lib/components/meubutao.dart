@@ -104,7 +104,7 @@ Future SignUp() async {
     await FirebaseAuth.instance.createUserWithEmailAndPassword(
       email: widget.emailController.text.trim(),
       password: widget.passwordController.text.trim(),
-    );
+    );    
     //Adicionar Informações ao User
     try {
       DateTime parsedDate = DateTime.parse(widget.datanascicontrol.text);
@@ -138,6 +138,8 @@ Future SignUp() async {
       "Data Nascimento": datanasci,
       "Nif": nif,
       "Email": email,
+      "Username": email.split("@")[0],
+      "Bio": "Uma bio vazia",
     });
   }
 
@@ -179,5 +181,58 @@ Future SignUp() async {
     );
   }
 }
+class MeuBotao extends StatelessWidget {
+  final Function()? onTap;
+  final String textoBotao;
+  final Color corBotao;
+  final IconData iconeBotao;
+  final String tituloBotao;
 
+  const MeuBotao({
+    Key? key,
+    required this.textoBotao,
+    required this.corBotao,
+    required this.iconeBotao,
+    required this.tituloBotao,
+    this.onTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+      child: SizedBox(
+        width: MediaQuery.of(context).size.width, // torna o botão flexível com base no tamanho da tela
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: corBotao,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  iconeBotao,
+                  color: Colors.white,
+                ),
+                SizedBox(width: 10),
+                Text(
+                  tituloBotao,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 24, // torna o título maior
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 //Todo: Acionar o verificador de NIF
