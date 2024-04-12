@@ -140,6 +140,8 @@ Future SignUp() async {
       "Email": email,
       "Username": email.split("@")[0],
       "Bio": "Uma bio vazia",
+      "Pfp": "",
+      "CoverImg": "",
     });
   }
 

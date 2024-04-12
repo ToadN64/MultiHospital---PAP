@@ -9,10 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 // import 'package:audioplayers/audioplayers.dart';
 
-
 class Homepage extends StatefulWidget {
-  const Homepage({Key? key}) : super(key: key);
-
+  final String currentUserId;
+  const Homepage({Key? key, required this.currentUserId}) : super(key: key);
+  
   @override
   _MyHomePageState createState() => _MyHomePageState();
 }
@@ -36,8 +36,8 @@ class _MyHomePageState extends State<Homepage> {
   }
 
 // void playMusic() async {
-//   await audioPlayer.setVolume(0.6);  
-//   await audioPlayer.setReleaseMode(ReleaseMode.LOOP);  
+//   await audioPlayer.setVolume(0.6);
+//   await audioPlayer.setReleaseMode(ReleaseMode.LOOP);
 
 //   int result = await audioPlayer.play('assets/audio/miiverse.mp3');
 //   if (result == 1) {
@@ -46,7 +46,6 @@ class _MyHomePageState extends State<Homepage> {
 //     print('Erro ao tocar música');
 //   }
 // }
-
 
   final List<Widget> _pages = [
     UserHome(),
@@ -114,14 +113,13 @@ class _MyHomePageState extends State<Homepage> {
   }
 }
 
-
-  // Widget _buildIcon(IconData iconData, String text, int index) {
-  //   return CircleAvatar(
-  //     radius: 30,
-  //     backgroundColor: _selectedIndex == index ? Colors.white : Colors.transparent,
-  //     child: Icon(iconData, color: _selectedIndex == index ? Colors.blue : Colors.white),
-  //   );
-  // }
+// Widget _buildIcon(IconData iconData, String text, int index) {
+//   return CircleAvatar(
+//     radius: 30,
+//     backgroundColor: _selectedIndex == index ? Colors.white : Colors.transparent,
+//     child: Icon(iconData, color: _selectedIndex == index ? Colors.blue : Colors.white),
+//   );
+// }
 //mainAxisAlignment: MainAxisAlignment.center,
 //children: [
 // Text("Iniciado a Sessão como: " + user.email!),

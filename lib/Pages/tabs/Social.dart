@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:dr_amigo/Constants/Constants.dart";
 import "package:dr_amigo/Pages/screens/CriarPostScreen.dart";
 import "package:dr_amigo/components/meu_textfield.dart";
 import "package:dr_amigo/components/muro_posts.dart";
@@ -94,33 +95,39 @@ class _SocialHState extends State<SocialH> {
             ),
 
             //Publicar
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: MeuTextFieldcomEnter(
-                      controller: textControl,
-                      pedido: "O que estás a pensar?",
-                      Textesconde: false,
-                    ),
-                  ),
-                  //Postar
-                  IconButton(
-                      onPressed: Postar,
-                      icon: const Icon(Icons.arrow_circle_up))
-                ],
-              ),
-            ),
+            // Padding(
+            //   padding: const EdgeInsets.all(8.0),
+            //   child: Row(
+            //     children: [
+            //       Expanded(
+            //         child: MeuTextFieldcomEnter(
+            //           controller: textControl,
+            //           pedido: "O que estás a pensar?",
+            //           Textesconde: false,
+            //         ),
+            //       ),
+            //       //Postar
+            //       IconButton(
+            //           onPressed: Postar,
+            //           icon: const Icon(Icons.arrow_circle_up))
+            //     ],
+            //   ),
+            // ),
             //logado como
-            Text(
-              "Logado como:" + User.email!,
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 50),
+            // Text(
+            //   "Logado como:" + User.email!,
+            //   style: TextStyle(color: Colors.grey),
+            // ),
           ],
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: KtweeterColor,
+        child: Icon(Icons.add),
+        onPressed: () =>{
+          Navigator.push(context, MaterialPageRoute(builder: (context)=>CriarPostScreen()))
+        },
+        ),
     );
   }
 }

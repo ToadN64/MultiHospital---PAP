@@ -12,7 +12,8 @@ class _CriarPostScreenState extends State<CriarPostScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: Text("Criar Post"),
+        child:
+        Text("Criar um Post"),
       ),
     );
   }
