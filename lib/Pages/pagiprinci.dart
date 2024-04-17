@@ -12,7 +12,7 @@ import 'package:google_nav_bar/google_nav_bar.dart';
 class Homepage extends StatefulWidget {
   final String currentUserId;
   const Homepage({Key? key, required this.currentUserId}) : super(key: key);
-  
+
   @override
   _MyHomePageState createState() => _MyHomePageState();
 }
@@ -20,6 +20,8 @@ class Homepage extends StatefulWidget {
 class _MyHomePageState extends State<Homepage> {
   final user = FirebaseAuth.instance.currentUser!;
   int _currentIndex = 0;
+  List<Widget> _pages = [];
+
   // AudioPlayer audioPlayer = AudioPlayer();
 
   //Documentar ID's
@@ -47,17 +49,17 @@ class _MyHomePageState extends State<Homepage> {
 //   }
 // }
 
-  final List<Widget> _pages = [
-    UserHome(),
-    SocialH(),
-    MultiH(),
-    Defi(),
-  ];
-
   @override
   void initState() {
     super.initState();
-    // playMusic();  // Chame a função aqui
+    _pages = [
+      UserHome(),
+      SocialH(),
+      MultiH(),
+      Defi(
+          currentUserId: widget.currentUserId,
+          visitedUserId: widget.currentUserId),
+    ];
   }
 
   @override
