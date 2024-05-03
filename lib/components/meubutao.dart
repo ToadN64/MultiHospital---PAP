@@ -44,7 +44,7 @@ class MeuButao extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
       child: SizedBox(
-        width: 600, 
+        width: 600,
         child: GestureDetector(
           onTap: SignIn,
           child: Container(
@@ -69,6 +69,7 @@ class MeuButao extends StatelessWidget {
     );
   }
 }
+
 class MeuButao2 extends StatefulWidget {
   final Function()? onTap;
   final String textoBotao;
@@ -98,40 +99,41 @@ class MeuButao2 extends StatefulWidget {
 }
 
 class _MeuButao2State extends State<MeuButao2> {
-Future SignUp() async {
-  if (PasswordConfirmed() == true && isValidNIF(widget.nifcontrol.text.trim())) {
-    //Criar Utilizador
-    await FirebaseAuth.instance.createUserWithEmailAndPassword(
-      email: widget.emailController.text.trim(),
-      password: widget.passwordController.text.trim(),
-    );    
-    //Adicionar Informações ao User
-    try {
-      DateTime parsedDate = DateTime.parse(widget.datanascicontrol.text);
-      AddInfoUser(
-        widget.primeironomecontrol.text.trim(),
-        widget.ultimonomecontrol.text.trim(),
-        parsedDate,
-        widget.nifcontrol.text.trim(), 
-        widget.emailController.text.trim(),
+  Future SignUp() async {
+    if (PasswordConfirmed() == true &&
+        isValidNIF(widget.nifcontrol.text.trim())) {
+      //Criar Utilizador
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: widget.emailController.text.trim(),
+        password: widget.passwordController.text.trim(),
       );
-    } catch (e) {
-      print("Formato de data inválido");
-    }
-  } else {
-    if (!isValidNIF(widget.nifcontrol.text.trim())) {
-      ScaffoldMessenger.of(context).showSnackBar(customSnackBar('NIF Invalido '));
-
-    }
-    if (!PasswordConfirmed()) {
-     ScaffoldMessenger.of(context).showSnackBar(customSnackBar('Palavra-passe não igual'));
+      //Adicionar Informações ao User
+      try {
+        DateTime parsedDate = DateTime.parse(widget.datanascicontrol.text);
+        AddInfoUser(
+          widget.primeironomecontrol.text.trim(),
+          widget.ultimonomecontrol.text.trim(),
+          parsedDate,
+          widget.nifcontrol.text.trim(),
+          widget.emailController.text.trim(),
+        );
+      } catch (e) {
+        print("Formato de data inválido");
+      }
+    } else {
+      if (!isValidNIF(widget.nifcontrol.text.trim())) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(customSnackBar('NIF Invalido '));
+      }
+      if (!PasswordConfirmed()) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(customSnackBar('Palavra-passe não igual'));
+      }
     }
   }
-}
 
-
-
-  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
+  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
+      String nif, String email) async {
     await FirebaseFirestore.instance.collection("Paciente").add({
       "Primeiro Nome": primeinome,
       "Ultimo Nome": ultinome,
@@ -146,7 +148,8 @@ Future SignUp() async {
   }
 
   bool PasswordConfirmed() {
-    if (widget.passwordController.text.trim() == widget.confirmpasscontrol.text.trim()) {
+    if (widget.passwordController.text.trim() ==
+        widget.confirmpasscontrol.text.trim()) {
       return true;
     } else {
       return false;
@@ -183,6 +186,7 @@ Future SignUp() async {
     );
   }
 }
+
 class MeuBotao extends StatelessWidget {
   final Function()? onTap;
   final String textoBotao;
@@ -204,7 +208,9 @@ class MeuBotao extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
       child: SizedBox(
-        width: MediaQuery.of(context).size.width, // torna o botão flexível com base no tamanho da tela
+        width: MediaQuery.of(context)
+            .size
+            .width, // torna o botão flexível com base no tamanho da tela
         child: GestureDetector(
           onTap: onTap,
           child: Container(
@@ -237,4 +243,15 @@ class MeuBotao extends StatelessWidget {
     );
   }
 }
+
+// class RoundedButton extends StatelessWidget {
+//   @override
+//   Widget build(BuildContext context) {
+//     return Material(
+//       elevation: 5,
+//       color: Color(0xff00acee),
+//       borderRadius: ,
+//     );
+//   }
+// }
 //Todo: Acionar o verificador de NIF

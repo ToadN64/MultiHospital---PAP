@@ -26,7 +26,6 @@ class _PagiLoginState extends State<PagiLogin> {
   void dispose() {
     emailcontroler.dispose();
     passwordcontroler.dispose();
-    nifcontroler.dispose();
     super.dispose();
   }
 
@@ -65,11 +64,6 @@ class _PagiLoginState extends State<PagiLogin> {
                   Textesconde: false,
                 ),
                 const SizedBox(height: 10),
-                //Nif textfield
-                MeuTextFieldNumerico(
-                  controller: nifcontroler,
-                ),
-                const SizedBox(height: 10),
                 //Password~
                 MeuTextField(
                   controller: passwordcontroler,
@@ -93,11 +87,12 @@ class _PagiLoginState extends State<PagiLogin> {
                 const SizedBox(height: 25),
                 //butão de iniciar sessao
                 MeuButao(
-                  onTap: iniS,
+                  onTap: Navigation,
                   textoBotao: "Iniciar Sessão",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
                 ),
+                //TODO: https://youtu.be/jZivmQfWP5o?si=GTVIAsFn3lX56L2L&t=892
                 const SizedBox(height: 50),
                 //não usa Dr.Amigo? Inscreve!
                 Row(

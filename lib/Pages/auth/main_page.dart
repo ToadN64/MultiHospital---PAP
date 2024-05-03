@@ -16,7 +16,7 @@ class MainPage extends StatelessWidget {
             stream: FirebaseAuth.instance.authStateChanges(),
             builder: (context, snapshot) {
               if (snapshot.hasData) {
-                return Homepage(currentUserId: snapshot.data!.uid);
+                return Homepage();
               } else {
                 return AuthPage();
               }

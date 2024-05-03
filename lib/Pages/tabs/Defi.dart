@@ -1,6 +1,10 @@
+import 'package:dr_amigo/Constants/Constants.dart';
+import 'package:dr_amigo/Models/UserModel.dart';
+import 'package:dr_amigo/Pages/auth/DatabaseService.dart';
 import 'package:dr_amigo/components/meubutao.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/number_symbols.dart';
 import '../Conta.dart'; // Certifique-se de importar o arquivo Conta.dart
 
 class Defi extends StatefulWidget {
@@ -15,32 +19,68 @@ class Defi extends StatefulWidget {
 }
 
 class _DefiState extends State<Defi> {
+  int _followersCount = 0;
+  int _FollowingCount = 0;
+
+  getFollowersCount() async {
+    int followersCount =
+        await DatabaseServices.followersNum(widget.visitedUserId);
+    if (mounted) {
+      setState(() {
+        _followersCount = followersCount;
+      });
+    }
+  }
+
+  getFollowingCount() async {
+    int followingCount =
+        await DatabaseServices.followingNum(widget.visitedUserId);
+    if (mounted) {
+      setState(() {
+        _FollowingCount = followingCount;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    getFollowersCount();
+    getFollowingCount();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Texto aqui', // Adicione o texto que você deseja exibir aqui
-              style: TextStyle(fontSize: 50),
-            ),
-            MeuBotao(
-              //Todo: Parte 3 - https://youtu.be/9tnfmCOPEhY?si=YH6-hfwdjg0HoJJF&t=316
-              textoBotao: 'Clique Aqui',
-              corBotao: Colors.blue,
-              iconeBotao: Icons.arrow_forward,
-              tituloBotao: 'Próximo',
-              onTap: () {
-                // Navigator.push(
-                //   context,
-                //   MaterialPageRoute(builder: (context) => Conta()),
-                // );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
+        backgroundColor: Colors.white,
+        body: FutureBuilder(
+          future: usersRef.doc(widget.visitedUserId).get(),
+          builder: (BuildContext context, AsyncSnapshot snapshot) {
+            if (!snapshot.hasData) {
+              return Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation(KtweeterColor),
+                ),
+              );
+            }
+            UserModel userModel = UserModel.fromDoc(snapshot.data);
+            return ListView(
+              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            children: [
+              Container(
+                height: 150,
+                decoration: BoxDecoration(
+                  color: KtweeterColor,
+                  image: userModel.coverImage.isEmpty
+                  ?null:DecorationImage(fit: BoxFit.cover,
+                  image: NetworkImage(userModel.coverImage),
+                  
+                  ),
+                ),
+              )
+            ],
+            );
+          },
+        ));
   }
 }
