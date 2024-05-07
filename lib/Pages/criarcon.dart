@@ -36,36 +36,23 @@ class _PagiCriaState extends State<PagiCria> {
     super.dispose();
   }
 
-  Future iniciarS() async {
+  Future<UserCredential> iniciarS() async {
     if (PasswordConfirmed() == true) {
-      //Cria Um Paciente
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      UserCredential userCredential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: emailcontroler.text.trim(),
         password: passwordcontroler.text.trim(),
       );
-      //Adicionar Informações ao Paciente
-      try {
-        // List<String> dateParts = datanascicontroler.text.trim().split('/');
-        // String formattedDate = '${dateParts[2]}-${dateParts[1]}-${dateParts[0]}';
-        DateTime parsedDate = DateTime.parse(datanascicontroler.text);
-        AddInfoUser(
-          primeironomecontroler.text.trim(),
-          ultimonomecontroler.text.trim(),
-          parsedDate,
-          nifcontroler.text.trim(),
-          emailcontroler.text.trim(),
-        );
-      } catch (e) {
-        print("Formato de data inválido");
-      }
+      return userCredential;
     } else {
       print("Palavra-passe não é igual");
+      throw Exception('As senhas não coincidem');
     }
   }
 
-  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
-      String nif, String email) async {
-    await FirebaseFirestore.instance.collection("Paciente").add({
+Future AddInfoUser(String email, String primeinome, String ultinome,
+      DateTime datanasci, String nif) async {
+    await FirebaseFirestore.instance.collection("Paciente").doc(email).set({
       "Primeiro Nome": primeinome,
       "Ultimo Nome": ultinome,
       "Data Nascimento": datanasci,
@@ -73,6 +60,7 @@ class _PagiCriaState extends State<PagiCria> {
       "Email": email,
     });
   }
+
 
   bool PasswordConfirmed() {
     if (passwordcontroler.text.trim() == confirmpasswordcontroler.text.trim()) {
@@ -109,12 +97,12 @@ class _PagiCriaState extends State<PagiCria> {
                       color: Colors.blue,
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
-                      fontFamily: 'Rubik', 
+                      fontFamily: 'Rubik',
                     ),
                   ),
                 ),
                 //Email textfield
-                MeuTextField(
+                MeuTextEmail(
                   controller: emailcontroler,
                   pedido: "Email",
                   Textesconde: false,
@@ -161,7 +149,22 @@ class _PagiCriaState extends State<PagiCria> {
                 //butão de iniciar sessao
                 const SizedBox(height: 25),
                 MeuButao2(
-                  onTap: iniciarS,
+  onTap: () async {
+    UserCredential userCredential = await iniciarS();
+    try {
+      DateTime parsedDate =
+          DateTime.parse(datanascicontroler.text);
+      AddInfoUser(
+        emailcontroler.text.trim(),
+        primeironomecontroler.text.trim(),
+        ultimonomecontroler.text.trim(),
+        parsedDate,
+        nifcontroler.text.trim(),
+      );
+    } catch (e) {
+      print("Formato de data inválido");
+    }
+  },
                   textoBotao: "Criar Conta",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,
@@ -171,6 +174,7 @@ class _PagiCriaState extends State<PagiCria> {
                   ultimonomecontrol: ultimonomecontroler,
                   datanascicontrol: datanascicontroler,
                 ),
+
                 //Já tem o Dr.Amigo? Inicia Sessão!
                 const SizedBox(height: 50),
                 Row(
@@ -185,8 +189,7 @@ class _PagiCriaState extends State<PagiCria> {
                       child: Text(
                         "Inicia Sessão",
                         style: TextStyle(
-                            color:
-                                Colors.blue[900], 
+                            color: Colors.blue[900],
                             fontWeight: FontWeight.bold),
                       ),
                     ),

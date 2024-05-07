@@ -132,9 +132,9 @@ class _MeuButao2State extends State<MeuButao2> {
     }
   }
 
-  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
+Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
       String nif, String email) async {
-    await FirebaseFirestore.instance.collection("Paciente").add({
+    await FirebaseFirestore.instance.collection("Paciente").doc(email).set({
       "Primeiro Nome": primeinome,
       "Ultimo Nome": ultinome,
       "Data Nascimento": datanasci,
@@ -146,6 +146,7 @@ class _MeuButao2State extends State<MeuButao2> {
       "CoverImg": "",
     });
   }
+
 
   bool PasswordConfirmed() {
     if (widget.passwordController.text.trim() ==

@@ -37,6 +37,46 @@ class MeuTextField extends StatelessWidget {
     );
   }
 }
+class MeuTextEmail extends StatelessWidget {
+  final controller;
+  final String pedido;
+  final bool Textesconde;
+
+  const MeuTextEmail({
+    super.key,
+    required this.controller,
+    required this.pedido,
+    required this.Textesconde,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+      child: SizedBox(
+        width: 600,
+        child: TextField(
+          controller: controller,
+          obscureText: Textesconde,
+          onChanged: (text) {
+            controller.text = text.toLowerCase();
+            controller.selection = TextSelection.fromPosition(TextPosition(offset: controller.text.length));
+          },
+          keyboardType: TextInputType.emailAddress, // Adicionado para melhor suporte ao email
+          decoration: InputDecoration(
+            enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+            focusedBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+            fillColor: Colors.white,
+            filled: true,
+            hintText: pedido,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 class MeuTextFieldNumerico extends StatefulWidget {
   final TextEditingController controller;

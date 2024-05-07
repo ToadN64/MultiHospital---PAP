@@ -58,7 +58,7 @@ class _PagiLoginState extends State<PagiLogin> {
                       )),
                 ),
                 //Email textfield
-                MeuTextField(
+                MeuTextEmail(
                   controller: emailcontroler,
                   pedido: "Email",
                   Textesconde: false,
@@ -87,7 +87,7 @@ class _PagiLoginState extends State<PagiLogin> {
                 const SizedBox(height: 25),
                 //butão de iniciar sessao
                 MeuButao(
-                  onTap: Navigation,
+                  onTap: iniS,
                   textoBotao: "Iniciar Sessão",
                   emailController: emailcontroler,
                   passwordController: passwordcontroler,

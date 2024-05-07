@@ -8,10 +8,11 @@ import 'package:intl/number_symbols.dart';
 import '../Conta.dart'; // Certifique-se de importar o arquivo Conta.dart
 
 class Defi extends StatefulWidget {
-  final String currentUserId;
-  final String visitedUserId;
+  final String currentUserEmail;
+  final String visitedUserEmail;
+
   const Defi(
-      {Key? key, required this.currentUserId, required this.visitedUserId})
+      {Key? key, required this.currentUserEmail, required this.visitedUserEmail})
       : super(key: key);
 
   @override
@@ -24,7 +25,7 @@ class _DefiState extends State<Defi> {
 
   getFollowersCount() async {
     int followersCount =
-        await DatabaseServices.followersNum(widget.visitedUserId);
+        await DatabaseServices.followersNum(widget.visitedUserEmail);
     if (mounted) {
       setState(() {
         _followersCount = followersCount;
@@ -34,7 +35,7 @@ class _DefiState extends State<Defi> {
 
   getFollowingCount() async {
     int followingCount =
-        await DatabaseServices.followingNum(widget.visitedUserId);
+        await DatabaseServices.followingNum(widget.visitedUserEmail);
     if (mounted) {
       setState(() {
         _FollowingCount = followingCount;
@@ -54,7 +55,7 @@ class _DefiState extends State<Defi> {
     return Scaffold(
         backgroundColor: Colors.white,
         body: FutureBuilder(
-          future: usersRef.doc(widget.visitedUserId).get(),
+          future: usersRef.doc(widget.visitedUserEmail).get(),
           builder: (BuildContext context, AsyncSnapshot snapshot) {
             if (!snapshot.hasData) {
               return Center(
@@ -84,3 +85,4 @@ class _DefiState extends State<Defi> {
         ));
   }
 }
+
