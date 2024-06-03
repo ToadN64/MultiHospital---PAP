@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 class Meu_DateTimePick extends StatefulWidget {
   final String pedido;
-  final controler;
+  final TextEditingController controler;
 
   const Meu_DateTimePick({
     super.key,
@@ -13,16 +13,10 @@ class Meu_DateTimePick extends StatefulWidget {
 
   @override
   _Meu_DateTimePickState createState() => _Meu_DateTimePickState();
-  String getSelectedDate() {
-    return this.createState().getSelectedDate();
-  }
 }
 
 class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
-  String _selectedDate = 'Selecione a sua data de nascimento';
-  String getSelectedDate() {
-    return _selectedDate;
-  }
+  String _selectedBirthdate = 'Selecione a sua data de nascimento';
 
   void _showDatePicker(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -30,31 +24,26 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
       initialDate: DateTime.now(),
       firstDate: DateTime(1800),
       lastDate: DateTime(2025),
-      locale: const Locale('pt', 'PT'), 
+      locale: const Locale('pt', 'PT'),
       builder: (BuildContext context, Widget? child) {
         return Theme(
           data: ThemeData(
             colorScheme: ThemeData().colorScheme.copyWith(
-                  primary: Colors.blue, 
+                  primary: Colors.blue,
                 ),
-            dialogBackgroundColor:
-                Colors.white, 
+            dialogBackgroundColor: Colors.white,
           ),
           child: child!,
         );
       },
     );
-    if (picked != null &&
-        DateFormat('yyyy-MM-dd').format(picked) != _selectedDate) {
+    if (picked != null) {
+      final formattedDate = DateFormat('yyyy-MM-dd').format(picked);
       setState(() {
-        _selectedDate = DateFormat('yyyy-MM-dd').format(picked);
-        widget.controler.text = _selectedDate;
+        _selectedBirthdate = formattedDate;
+        widget.controler.text = _selectedBirthdate;
       });
     }
-  }
-  Widget myWidget(Widget? child) {
-    // Devolve o TimePickerDialog 
-    return child!;
   }
 
   @override
@@ -62,13 +51,11 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
       child: SizedBox(
-        width: 600, 
+        width: 600,
         child: TextField(
           readOnly: true,
           onTap: () => _showDatePicker(context),
-          controller: TextEditingController(
-            text: _selectedDate, 
-          ),
+          controller: widget.controler,
           decoration: const InputDecoration(
             enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
@@ -78,9 +65,6 @@ class _Meu_DateTimePickState extends State<Meu_DateTimePick> {
             filled: true,
             hintText: "Data de Nascimento",
           ),
-          // style: TextStyle(
-          //   color: Color.fromARGB(102, 102, 102, 102) // Altere para a cor que você deseja
-          // ),
         ),
       ),
     );

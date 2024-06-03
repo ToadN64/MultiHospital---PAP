@@ -1,6 +1,5 @@
 import 'package:dr_amigo/Pages/auth/main_page.dart';
 import 'package:flutter/material.dart';
-// import 'package:dr_amigo/Pages/criarcon.dart'; 
 
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});
@@ -10,29 +9,32 @@ class LoadingScreen extends StatefulWidget {
 }
 
 class _LoadingScreenState extends State<LoadingScreen> with SingleTickerProviderStateMixin {
-  late AnimationController controller;
-  bool _isLoading = true;
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
 
   @override
   void initState() {
     super.initState();
-    controller = AnimationController(
+    _controller = AnimationController(
       duration: const Duration(seconds: 1),
       vsync: this,
     );
-    controller.forward();
-    controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => MainPage()), // Alterado para PagiLogin
-        ).then((_) {
-          setState(() {
-            _isLoading = false;
-          });
-        });
-      }
-    });
+
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+
+    _controller.forward();
+
+    _navigateToMainPage();
+  }
+
+  Future<void> _navigateToMainPage() async {
+    await Future.delayed(const Duration(seconds: 1));
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const MainPage()), 
+      );
+    }
   }
 
   @override
@@ -40,19 +42,21 @@ class _LoadingScreenState extends State<LoadingScreen> with SingleTickerProvider
     return Scaffold(
       backgroundColor: Colors.blue,
       body: Center(
-        child: _isLoading
-            ? RotationTransition(
-                turns: controller,
-                child: Image.asset('assets/images/ami.png'),
-              )
-            : const CircularProgressIndicator(),
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: RotationTransition(
+            turns: _controller,
+            child: Image.asset('assets/images/ami.png'),
+          ),
+        ),
       ),
     );
   }
 
   @override
   void dispose() {
-    controller.dispose();
+    _controller.dispose();
     super.dispose();
   }
 }
+

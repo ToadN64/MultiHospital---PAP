@@ -4,70 +4,93 @@ import 'package:flutter/material.dart';
 import 'package:dr_amigo/components/meu_dateTime.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-// import 'package:dr_amigo/Pages/nomeeavatar.dart';
 
 class PagiCria extends StatefulWidget {
   final VoidCallback showPagiLogin;
 
   const PagiCria({Key? key, required this.showPagiLogin}) : super(key: key);
+
   @override
   State<PagiCria> createState() => _PagiCriaState();
 }
 
 class _PagiCriaState extends State<PagiCria> {
-  final emailcontroler = TextEditingController();
-  // final nifcontroler = TextEditingController();
-  final passwordcontroler = TextEditingController();
-  final confirmpasswordcontroler = TextEditingController();
-  final primeironomecontroler = TextEditingController();
-  final ultimonomecontroler = TextEditingController();
-  final nifcontroler = TextEditingController();
-  final datanascicontroler = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+  final primeiroNomeController = TextEditingController();
+  final ultimoNomeController = TextEditingController();
+  final nifController = TextEditingController();
+  final dataNasciController = TextEditingController();
+
+  final emailFocusNode = FocusNode();
+  final passwordFocusNode = FocusNode();
+  final confirmPasswordFocusNode = FocusNode();
+  final primeiroNomeFocusNode = FocusNode();
+  final ultimoNomeFocusNode = FocusNode();
+  final nifFocusNode = FocusNode();
+  final dataNasciFocusNode = FocusNode();
+
+  final _formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
-    emailcontroler.dispose();
-    passwordcontroler.dispose();
-    confirmpasswordcontroler.dispose();
-    primeironomecontroler.dispose();
-    ultimonomecontroler.dispose();
-    nifcontroler.dispose();
-    datanascicontroler.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    primeiroNomeController.dispose();
+    ultimoNomeController.dispose();
+    nifController.dispose();
+    dataNasciController.dispose();
+
+    emailFocusNode.dispose();
+    passwordFocusNode.dispose();
+    confirmPasswordFocusNode.dispose();
+    primeiroNomeFocusNode.dispose();
+    ultimoNomeFocusNode.dispose();
+    nifFocusNode.dispose();
+    dataNasciFocusNode.dispose();
+
     super.dispose();
   }
 
-  Future<UserCredential> iniciarS() async {
-    if (PasswordConfirmed() == true) {
-      UserCredential userCredential =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailcontroler.text.trim(),
-        password: passwordcontroler.text.trim(),
-      );
-      return userCredential;
+  Future<void> iniciarS() async {
+    if (passwordConfirmed()) {
+      try {
+        UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: emailController.text.trim(),
+          password: passwordController.text.trim(),
+        );
+        DateTime parsedDate = DateTime.parse(dataNasciController.text); // Convertendo a string em um objeto DateTime
+        await addInfoUser(
+          emailController.text.trim(),
+          primeiroNomeController.text.trim(),
+          ultimoNomeController.text.trim(),
+          parsedDate,
+          nifController.text.trim(),
+        );
+      } catch (e) {
+        print("Erro ao criar conta: $e");
+        // Exibir mensagem de erro apropriada para o usuário
+      }
     } else {
       print("Palavra-passe não é igual");
-      throw Exception('As senhas não coincidem');
+      // Exibir mensagem de erro apropriada para o usuário
     }
   }
 
-Future AddInfoUser(String email, String primeinome, String ultinome,
-      DateTime datanasci, String nif) async {
+  Future<void> addInfoUser(String email, String primeiroNome, String ultimoNome, DateTime dataNasci, String nif) async {
     await FirebaseFirestore.instance.collection("Paciente").doc(email).set({
-      "Primeiro Nome": primeinome,
-      "Ultimo Nome": ultinome,
-      "Data Nascimento": datanasci,
+      "Primeiro Nome": primeiroNome,
+      "Ultimo Nome": ultimoNome,
+      "Data Nascimento": dataNasci,
       "Nif": nif,
       "Email": email,
     });
   }
 
-
-  bool PasswordConfirmed() {
-    if (passwordcontroler.text.trim() == confirmpasswordcontroler.text.trim()) {
-      return true;
-    } else {
-      return false;
-    }
+  bool passwordConfirmed() {
+    return passwordController.text.trim() == confirmPasswordController.text.trim();
   }
 
   @override
@@ -77,125 +100,108 @@ Future AddInfoUser(String email, String primeinome, String ultinome,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 50),
-                //Logo
-                // const Image(
-                //   image: AssetImage('assets/images/ami.png'),
-                //   width: 100,
-                //   height: 100,
-                // ),
-                //Boas Vindas
-                const SizedBox(height: 50),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text(
-                    "Bem-Vindo!",
-                    style: TextStyle(
-                      color: Colors.blue,
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Rubik',
-                    ),
-                  ),
-                ),
-                //Email textfield
-                MeuTextEmail(
-                  controller: emailcontroler,
-                  pedido: "Email",
-                  Textesconde: false,
-                ),
-                //Nif textfield
-                const SizedBox(height: 10),
-                MeuTextFieldNumerico(
-                  controller: nifcontroler,
-                ),
-                //Primeiro Nome
-                const SizedBox(height: 10),
-                MeuTextField(
-                  controller: primeironomecontroler,
-                  pedido: "Primeiro Nome",
-                  Textesconde: false,
-                ),
-                //Ultimo Nome
-                const SizedBox(height: 10),
-                MeuTextField(
-                  controller: ultimonomecontroler,
-                  pedido: "Ultimo Nome",
-                  Textesconde: false,
-                ),
-                //Data de Nascimento
-                const SizedBox(height: 10),
-                Meu_DateTimePick(
-                  controler: datanascicontroler,
-                  pedido: "Data de Nascimento",
-                ),
-                //Password
-                const SizedBox(height: 10),
-                MeuTextField(
-                  controller: passwordcontroler,
-                  pedido: "Password",
-                  Textesconde: true,
-                ),
-                //Confirmar a Password
-                const SizedBox(height: 10),
-                MeuTextField(
-                  controller: confirmpasswordcontroler,
-                  pedido: "Confirma a Password",
-                  Textesconde: true,
-                ),
-                //butão de iniciar sessao
-                const SizedBox(height: 25),
-                MeuButao2(
-  onTap: () async {
-    UserCredential userCredential = await iniciarS();
-    try {
-      DateTime parsedDate =
-          DateTime.parse(datanascicontroler.text);
-      AddInfoUser(
-        emailcontroler.text.trim(),
-        primeironomecontroler.text.trim(),
-        ultimonomecontroler.text.trim(),
-        parsedDate,
-        nifcontroler.text.trim(),
-      );
-    } catch (e) {
-      print("Formato de data inválido");
-    }
-  },
-                  textoBotao: "Criar Conta",
-                  emailController: emailcontroler,
-                  passwordController: passwordcontroler,
-                  confirmpasscontrol: confirmpasswordcontroler,
-                  nifcontrol: nifcontroler,
-                  primeironomecontrol: primeironomecontroler,
-                  ultimonomecontrol: ultimonomecontroler,
-                  datanascicontrol: datanascicontroler,
-                ),
-
-                //Já tem o Dr.Amigo? Inicia Sessão!
-                const SizedBox(height: 50),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Já está inscrito? ",
-                      style: TextStyle(color: Colors.blue), // Mantido como azul
-                    ),
-                    GestureDetector(
-                      onTap: widget.showPagiLogin,
-                      child: Text(
-                        "Inicia Sessão",
-                        style: TextStyle(
-                            color: Colors.blue[900],
-                            fontWeight: FontWeight.bold),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 50),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8.0),
+                    child: Text(
+                      "Bem-Vindo!",
+                      style: TextStyle(
+                        color: Colors.blue,
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Rubik',
                       ),
                     ),
-                  ],
-                )
-              ],
+                  ),
+                  MeuTextEmail(
+                    controller: emailController,
+                    pedido: "Email",
+                    Textesconde: false,
+                    focusNode: emailFocusNode,
+                      onTap: () {
+    passwordFocusNode.unfocus();
+      },
+                  ),
+                  const SizedBox(height: 10),
+                  MeuTextFieldNumerico(
+                    controller: nifController,
+                    focusNode: nifFocusNode,
+                  ),
+                  const SizedBox(height: 10),
+                  MeuTextField(
+                    controller: primeiroNomeController,
+                    pedido: "Primeiro Nome",
+                    Textesconde: false,
+                    focusNode: primeiroNomeFocusNode,
+                  ),
+                  const SizedBox(height: 10),
+                  MeuTextField(
+                    controller: ultimoNomeController,
+                    pedido: "Ultimo Nome",
+                    Textesconde: false,
+                    focusNode: ultimoNomeFocusNode,
+                  ),
+                  const SizedBox(height: 10),
+                  Meu_DateTimePick(
+                    controler: dataNasciController,
+                    pedido: "Data de Nascimento",
+                  ),
+                  const SizedBox(height: 10),
+                  MeuTextField(
+                    controller: passwordController,
+                    pedido: "Password",
+                    Textesconde: true,
+                    focusNode: passwordFocusNode,
+                  ),
+                  const SizedBox(height: 10),
+                  MeuTextField(
+                    controller: confirmPasswordController,
+                    pedido: "Confirma a Password",
+                    Textesconde: true,
+                    focusNode: confirmPasswordFocusNode,
+                  ),
+                  const SizedBox(height: 25),
+                  MeuButao2(
+                    onTap: () async {
+                      if (_formKey.currentState!.validate()) {
+                        await iniciarS();
+                      }
+                    },
+                    textoBotao: "Criar Conta",
+                    emailController: emailController,
+                    passwordController: passwordController,
+                    confirmpasscontrol: confirmPasswordController,
+                    nifcontrol: nifController,
+                    primeironomecontrol: primeiroNomeController,
+                    ultimonomecontrol: ultimoNomeController,
+                    datanascicontrol: dataNasciController,
+                  ),
+                  const SizedBox(height: 50),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Já está inscrito? ",
+                        style: TextStyle(color: Colors.blue),
+                      ),
+                      GestureDetector(
+                        onTap: widget.showPagiLogin,
+                        child: Text(
+                          "Inicia Sessão",
+                          style: TextStyle(
+                              color: Colors.blue[900],
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
             ),
           ),
         ),

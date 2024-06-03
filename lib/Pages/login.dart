@@ -12,20 +12,27 @@ class PagiLogin extends StatefulWidget {
 }
 
 class _PagiLoginState extends State<PagiLogin> {
-  final emailcontroler = TextEditingController();
-  final nifcontroler = TextEditingController();
-  final passwordcontroler = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  final emailFocusNode = FocusNode();
+  final passwordFocusNode = FocusNode();
+
   Future iniS() async {
     await FirebaseAuth.instance.signInWithEmailAndPassword(
-      email: emailcontroler.text.trim(),
-      password: passwordcontroler.text.trim(),
+      email: emailController.text.trim(),
+      password: passwordController.text.trim(),
     );
   }
 
   @override
   void dispose() {
-    emailcontroler.dispose();
-    passwordcontroler.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+
+    emailFocusNode.dispose();
+    passwordFocusNode.dispose();
+
     super.dispose();
   }
 
@@ -40,81 +47,81 @@ class _PagiLoginState extends State<PagiLogin> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const SizedBox(height: 50),
-                //Logo
+                // Logo
                 const Image(
                   image: AssetImage('assets/images/ami.png'),
                   width: 100,
                   height: 100,
                 ),
-
                 const SizedBox(height: 50),
-                //Olá De novo
+                // Olá De novo
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text("Bem-Vindo de volta! Deixas-te muitas saudades!",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                      )),
+                  child: Text(
+                    "Bem-Vindo de volta! Deixaste muitas saudades!",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
-                //Email textfield
+                // Email textfield
                 MeuTextEmail(
-                  controller: emailcontroler,
+                  controller: emailController,
                   pedido: "Email",
                   Textesconde: false,
+                  focusNode: emailFocusNode,
                 ),
                 const SizedBox(height: 10),
-                //Password~
+                // Password
                 MeuTextField(
-                  controller: passwordcontroler,
+                  controller: passwordController,
                   pedido: "Password",
                   Textesconde: true,
+                  focusNode: passwordFocusNode,
                 ),
                 const SizedBox(height: 10),
-                //Esqueceu a pass?
+                // Esqueceu a pass?
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 25.0),
                   child: Container(
-                    width:
-                        600, 
+                    width: 600,
                     alignment: Alignment.centerLeft,
                     child: Text(
                       "Esqueceu da sua Password?",
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(color: Colors.black),
                     ),
                   ),
                 ),
                 const SizedBox(height: 25),
-                //butão de iniciar sessao
+                // Botão de iniciar sessão
                 MeuButao(
                   onTap: iniS,
                   textoBotao: "Iniciar Sessão",
-                  emailController: emailcontroler,
-                  passwordController: passwordcontroler,
+                  emailController: emailController,
+                  passwordController: passwordController,
                 ),
-                //TODO: https://youtu.be/jZivmQfWP5o?si=GTVIAsFn3lX56L2L&t=892
                 const SizedBox(height: 50),
-                //não usa Dr.Amigo? Inscreve!
+                // Não usa Dr.Amigo? Inscreve!
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       "Não está inscrito? ",
-                      style:
-                          TextStyle(color: Colors.blue), 
+                      style: TextStyle(color: Colors.blue),
                     ),
                     GestureDetector(
                       onTap: widget.showCriarConta,
                       child: Text(
                         "Regista-se!",
                         style: TextStyle(
-                            color:
-                                Colors.blue[900], 
-                            fontWeight: FontWeight.bold),
+                          color: Colors.blue[900],
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
-                )
+                ),
               ],
             ),
           ),

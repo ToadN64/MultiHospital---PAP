@@ -4,16 +4,19 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 class MeuTextField extends StatelessWidget {
-  final controller;
+  final TextEditingController controller;
   final String pedido;
   final bool Textesconde;
+  final FocusNode focusNode; // Adicionado FocusNode
 
   const MeuTextField({
     super.key,
     required this.controller,
     required this.pedido,
     required this.Textesconde,
+    required this.focusNode, // Adicionado FocusNode
   });
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -22,12 +25,15 @@ class MeuTextField extends StatelessWidget {
         width: 600,
         child: TextField(
           controller: controller,
+          focusNode: focusNode, // Usando FocusNode
           obscureText: Textesconde,
           decoration: InputDecoration(
             enabledBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+              borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+            ),
             focusedBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+              borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+            ),
             fillColor: Colors.white,
             filled: true,
             hintText: pedido,
@@ -37,17 +43,48 @@ class MeuTextField extends StatelessWidget {
     );
   }
 }
-class MeuTextEmail extends StatelessWidget {
-  final controller;
+
+
+
+
+class MeuTextEmail extends StatefulWidget {
+  final TextEditingController controller;
   final String pedido;
   final bool Textesconde;
+  final FocusNode focusNode; // Adicionado FocusNode
 
   const MeuTextEmail({
-    super.key,
+    Key? key,
     required this.controller,
     required this.pedido,
     required this.Textesconde,
-  });
+    required this.focusNode, // Adicionado FocusNode
+  }) : super(key: key);
+
+  @override
+  _MeuTextEmailState createState() => _MeuTextEmailState();
+}
+
+class _MeuTextEmailState extends State<MeuTextEmail> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(() {
+      String text = widget.controller.text;
+      widget.controller.value = widget.controller.value.copyWith(
+        text: text.toLowerCase(),
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.dispose();
+    widget.controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -55,34 +92,37 @@ class MeuTextEmail extends StatelessWidget {
       child: SizedBox(
         width: 600,
         child: TextField(
-          controller: controller,
-          obscureText: Textesconde,
-          onChanged: (text) {
-            controller.text = text.toLowerCase();
-            controller.selection = TextSelection.fromPosition(TextPosition(offset: controller.text.length));
-          },
-          keyboardType: TextInputType.emailAddress, // Adicionado para melhor suporte ao email
+          focusNode: widget.focusNode, // Usando FocusNode
+          controller: widget.controller,
+          obscureText: widget.Textesconde,
+          keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             enabledBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+              borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+            ),
             focusedBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+              borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+            ),
             fillColor: Colors.white,
             filled: true,
-            hintText: pedido,
+            hintText: widget.pedido,
           ),
         ),
       ),
     );
   }
 }
+
 
 
 class MeuTextFieldNumerico extends StatefulWidget {
   final TextEditingController controller;
+  final FocusNode focusNode; // Adicionado FocusNode
+
   const MeuTextFieldNumerico({
     Key? key,
     required this.controller,
+    required this.focusNode, // Adicionado FocusNode
   }) : super(key: key);
 
   @override
@@ -91,6 +131,13 @@ class MeuTextFieldNumerico extends StatefulWidget {
 
 class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
   final int maxLength = 9;
+
+  @override
+  void dispose() {
+    widget.focusNode.dispose();
+    widget.controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +149,7 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
           SizedBox(
             width: 600,
             child: TextField(
+              focusNode: widget.focusNode, // Usando FocusNode
               controller: widget.controller,
               maxLength: maxLength,
               keyboardType: TextInputType.number,
@@ -110,11 +158,11 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
               ],
               decoration: const InputDecoration(
                 enabledBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+                  borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+                ),
                 focusedBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+                  borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+                ),
                 fillColor: Colors.white,
                 filled: true,
                 hintText: "NIF",
@@ -138,16 +186,20 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
   }
 }
 
+
+
 class MeuTextFieldcomEnter extends StatelessWidget {
-  final controller;
+  final TextEditingController controller;
   final String pedido;
   final bool Textesconde;
+  final FocusNode focusNode; // Adicionado FocusNode
 
   const MeuTextFieldcomEnter({
     super.key,
     required this.controller,
     required this.pedido,
     required this.Textesconde,
+    required this.focusNode, // Adicionado FocusNode
   });
 
   @override
@@ -158,14 +210,17 @@ class MeuTextFieldcomEnter extends StatelessWidget {
         width: 600,
         child: TextField(
           controller: controller,
+          focusNode: focusNode, // Usando FocusNode
           obscureText: Textesconde,
           keyboardType: TextInputType.multiline,
           maxLines: null,
           decoration: InputDecoration(
             enabledBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+              borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+            ),
             focusedBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255))),
+              borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+            ),
             fillColor: Colors.white,
             filled: true,
             hintText: pedido,
@@ -176,11 +231,19 @@ class MeuTextFieldcomEnter extends StatelessWidget {
   }
 }
 
+
+
 class MeuBox extends StatelessWidget {
   final String text;
   final String sectionName;
   final void Function()? onPressed;
-  const MeuBox({super.key, required this.text, required this.sectionName, required this.onPressed,});
+
+  const MeuBox({
+    super.key,
+    required this.text,
+    required this.sectionName,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -204,17 +267,16 @@ class MeuBox extends StatelessWidget {
                 sectionName,
                 style: TextStyle(color: Colors.grey[500]),
               ),
-
               //Butao de editar
               IconButton(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.settings,
-                    color: Colors.grey[400],
-                  ))
+                onPressed: onPressed,
+                icon: Icon(
+                  Icons.settings,
+                  color: Colors.grey[400],
+                ),
+              ),
             ],
           ),
-
           //Text
           Text(text)
         ],
