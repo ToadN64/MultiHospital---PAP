@@ -100,40 +100,75 @@ class MeuButao2 extends StatefulWidget {
 
 class _MeuButao2State extends State<MeuButao2> {
   Future SignUp() async {
-    if (PasswordConfirmed() == true &&
-        isValidNIF(widget.nifcontrol.text.trim())) {
-      //Criar Utilizador
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: widget.emailController.text.trim(),
-        password: widget.passwordController.text.trim(),
-      );
-      //Adicionar Informações ao User
+    if (PasswordConfirmed() && isValidNIF(widget.nifcontrol.text.trim()) && isValidAge(widget.datanascicontrol.text.trim())) {
       try {
+        // Verificar se já existe uma conta com o email fornecido
+        List<String> methods = await FirebaseAuth.instance.fetchSignInMethodsForEmail(widget.emailController.text.trim());
+        if (methods.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            customSnackBar('Já existe uma conta com este email'),
+          );
+          return;
+        }
+
+        // Verificar se já existe um NIF na base de dados
+        QuerySnapshot nifSnapshot = await FirebaseFirestore.instance
+            .collection("Paciente")
+            .where("Nif", isEqualTo: widget.nifcontrol.text.trim())
+            .get();
+
+        if (nifSnapshot.docs.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            customSnackBar('Já existe uma conta com este NIF'),
+          );
+          return;
+        }
+
+        // Criar o usuário
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: widget.emailController.text.trim(),
+          password: widget.passwordController.text.trim(),
+        );
+
+        // Adicionar informações ao usuário
         DateTime parsedDate = DateTime.parse(widget.datanascicontrol.text);
-        AddInfoUser(
+        await AddInfoUser(
           widget.primeironomecontrol.text.trim(),
           widget.ultimonomecontrol.text.trim(),
           parsedDate,
           widget.nifcontrol.text.trim(),
           widget.emailController.text.trim(),
         );
+      } on FirebaseAuthException catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('Erro ao criar conta: ${e.message}'),
+        );
       } catch (e) {
-        print("Formato de data inválido");
+        print("Erro ao criar conta: $e");
+        ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('Erro ao criar conta: $e'),
+        );
       }
     } else {
       if (!isValidNIF(widget.nifcontrol.text.trim())) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(customSnackBar('NIF Invalido '));
+        ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('NIF Invalido'),
+        );
       }
       if (!PasswordConfirmed()) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(customSnackBar('Palavra-passe não igual'));
+        ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('Palavra-passe não igual'),
+        );
+      }
+      if (!isValidAge(widget.datanascicontrol.text.trim())) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('Idade inválida ou data de nascimento no futuro'),
+        );
       }
     }
   }
 
-Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
-      String nif, String email) async {
+  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
     await FirebaseFirestore.instance.collection("Paciente").doc(email).set({
       "Primeiro Nome": primeinome,
       "Ultimo Nome": ultinome,
@@ -147,14 +182,34 @@ Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
     });
   }
 
-
   bool PasswordConfirmed() {
-    if (widget.passwordController.text.trim() ==
-        widget.confirmpasscontrol.text.trim()) {
-      return true;
-    } else {
+    return widget.passwordController.text.trim() == widget.confirmpasscontrol.text.trim();
+  }
+
+  bool isValidNIF(String nif) {
+    // Implementação da validação do NIF (se necessário)
+    return true;
+  }
+
+  bool isValidAge(String birthDateStr) {
+    try {
+      DateTime birthDate = DateTime.parse(birthDateStr);
+      DateTime currentDate = DateTime.now();
+      int age = currentDate.year - birthDate.year;
+      if (currentDate.month < birthDate.month || (currentDate.month == birthDate.month && currentDate.day < birthDate.day)) {
+        age--;
+      }
+      return age >= 18 && birthDate.isBefore(currentDate);
+    } catch (e) {
       return false;
     }
+  }
+
+  SnackBar customSnackBar(String message) {
+    return SnackBar(
+      content: Text(message),
+      backgroundColor: Colors.red,
+    );
   }
 
   @override
@@ -162,9 +217,9 @@ Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci,
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
       child: SizedBox(
-        width: 600, // A mesma largura que o TextField
+        width: 600,
         child: GestureDetector(
-          onTap: SignUp, // Altere esta linha
+          onTap: SignUp,
           child: Container(
             padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(

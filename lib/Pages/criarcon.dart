@@ -1,3 +1,4 @@
+import 'package:dr_amigo/components/alert.dart';
 import 'package:dr_amigo/components/meu_textfield.dart';
 import 'package:dr_amigo/components/meubutao.dart';
 import 'package:flutter/material.dart';
@@ -71,11 +72,15 @@ class _PagiCriaState extends State<PagiCria> {
         );
       } catch (e) {
         print("Erro ao criar conta: $e");
-        // Exibir mensagem de erro apropriada para o usuário
+        ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('Erro ao criar conta: $e')
+        );
       }
     } else {
       print("Palavra-passe não é igual");
-      // Exibir mensagem de erro apropriada para o usuário
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('As senhas não coincidem')
+      );
     }
   }
 
@@ -86,6 +91,10 @@ class _PagiCriaState extends State<PagiCria> {
       "Data Nascimento": dataNasci,
       "Nif": nif,
       "Email": email,
+      "Username": email.split("@")[0],
+      "Bio": "Uma bio vazia",
+      "Pfp": "",
+      "CoverImg": "",
     });
   }
 
@@ -123,9 +132,6 @@ class _PagiCriaState extends State<PagiCria> {
                     pedido: "Email",
                     Textesconde: false,
                     focusNode: emailFocusNode,
-                      onTap: () {
-    passwordFocusNode.unfocus();
-      },
                   ),
                   const SizedBox(height: 10),
                   MeuTextFieldNumerico(
@@ -209,3 +215,4 @@ class _PagiCriaState extends State<PagiCria> {
     );
   }
 }
+

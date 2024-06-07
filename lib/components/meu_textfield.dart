@@ -16,7 +16,7 @@ class MeuTextField extends StatelessWidget {
     required this.Textesconde,
     required this.focusNode, // Adicionado FocusNode
   });
-
+//Adicionar o Focus
   @override
   Widget build(BuildContext context) {
     return Padding(

@@ -54,7 +54,6 @@ class _HomepageState extends State<Homepage> {
     return Scaffold(
       body: _pages[_currentIndex],
       bottomNavigationBar: Container(
-        color: Colors.lightBlue,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: 15.0,
@@ -70,10 +69,10 @@ class _HomepageState extends State<Homepage> {
               });
               print(index);
             },
-            backgroundColor: Colors.lightBlue,
-            color: Colors.white,
-            activeColor: Colors.white,
-            tabBackgroundColor: Color.fromARGB(255, 0, 130, 252),
+            backgroundColor:  Colors.white,
+            color: Color.fromARGB(255, 0, 0, 0),
+            activeColor: Color.fromARGB(255, 0, 130, 252),
+            tabBackgroundColor: Colors.white,
             gap: 8,
             padding: EdgeInsets.all(16),
 
