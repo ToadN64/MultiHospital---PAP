@@ -1,6 +1,9 @@
 # Miscellaneous
 *.class
 *.log
+*.exe
+flutter_*.png
+GoogleCloudSDKInstaller.exe
 *.pyc
 *.swp
 .DS_Store
@@ -41,3 +44,22 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Segredos, variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+/web/maps-config.js
+*firebase-adminsdk*.json
+*service-account*.json
+assets/dr-amigo-*.json
+*.jks
+*.keystore
+*.pem
+*.p12
+/android/key.properties
+
+# Dependências Node.js
+/node_modules/
+/functions/node_modules/
+

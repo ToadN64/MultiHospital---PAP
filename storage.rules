@@ -1,0 +1,101 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function authEmail() {
+      return request.auth.token.email;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/Admin/$(authEmail()));
+    }
+
+    function isMedico() {
+      return isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/Medico/$(authEmail()));
+    }
+
+    function isHospital() {
+      return isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/Hospital/$(authEmail()));
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null &&
+        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidPdfOrImageUpload() {
+      return request.resource != null &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        (request.resource.contentType == 'application/pdf' ||
+         request.resource.contentType.matches('image/(jpeg|png|webp)'));
+    }
+
+    function isValidPdfUpload() {
+      return request.resource != null &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType == 'application/pdf';
+    }
+
+    // Imagens de perfil
+    match /profile_images/{email}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if (isAdmin() || (isSignedIn() && authEmail() == email)) && isValidImageUpload();
+    }
+
+    match /fotos_perfil_hospital/{email}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if (isAdmin() || (isSignedIn() && authEmail() == email)) && isValidImageUpload();
+    }
+
+    // Documentos profissionais e Cartão da Ordem dos Médicos (restritos ao próprio médico e Admin)
+    match /documentos_prof/{email}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && authEmail() == email);
+      allow write: if (isAdmin() || (isSignedIn() && authEmail() == email)) && isValidPdfOrImageUpload();
+    }
+
+    match /cartao_ordem/{email}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && authEmail() == email);
+      allow write: if (isAdmin() || (isSignedIn() && authEmail() == email)) && isValidPdfOrImageUpload();
+    }
+
+    // Submissão de pedidos de verificação de médico
+    match /pedidos_medico/{email}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && authEmail() == email);
+      allow write: if isSignedIn() && authEmail() == email && isValidPdfOrImageUpload();
+    }
+
+    // Documentos clínicos por paciente
+    match /exames/{pacienteEmail}/{fileName} {
+      allow read: if isAdmin() || isMedico() || (isSignedIn() && authEmail() == pacienteEmail);
+      allow write: if isMedico() && isValidPdfUpload();
+    }
+
+    match /receitas/{pacienteEmail}/{fileName} {
+      allow read: if isAdmin() || isMedico() || (isSignedIn() && authEmail() == pacienteEmail);
+      allow write: if isMedico() && isValidPdfUpload();
+    }
+
+    match /recibos/{pacienteEmail}/{fileName} {
+      allow read: if isAdmin() || isHospital() || (isSignedIn() && authEmail() == pacienteEmail);
+      allow write: if isHospital() && isValidPdfUpload();
+    }
+
+    match /declaracoes/{pacienteEmail}/{fileName} {
+      allow read: if isAdmin() || isMedico() || isHospital() || (isSignedIn() && authEmail() == pacienteEmail);
+      allow write: if (isMedico() || isHospital()) && isValidPdfUpload();
+    }
+
+    // Bloquear qualquer outro caminho por omissão
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

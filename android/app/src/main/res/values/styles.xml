@@ -15,4 +15,35 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+        <style name="UCropTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/blue</item>
+        <item name="colorPrimaryDark">@color/dark_blue</item>
+        <item name="colorAccent">@color/blue</item>
+        <item name="ucrop_color_widget_active">@color/blue</item>
+        <item name="ucrop_toolbar_title">@color/white</item>
+        <item name="ucrop_color_toolbar_widget">@color/white</item>
+        <item name="ucrop_color_statusbar">@color/dark_blue</item>
+        <item name="ucrop_color_controls_widget_active">@color/blue</item>
+        <item name="ucrop_color_controls_widget">@color/white</item>
+        <item name="ucrop_color_controls_title">@color/white</item>
+        <item name="ucrop_color_controls_crop_frame">@color/white</item>
+        <item name="ucrop_color_controls_crop_grid">@color/white</item>
+        <item name="ucrop_color_controls_dimmed_layer">@color/ucrop_color_dimmed</item>
+    </style>
+    <color name="blue">#2196F3</color>
+    <color name="dark_blue">#1976D2</color>
+    <color name="white">#FFFFFF</color>
+    <color name="ucrop_color_dimmed">#80000000</color> 
+    <declare-styleable name="UCropView">
+        <attr name="ucrop_color_widget_active" format="color" />
+        <attr name="ucrop_toolbar_title" format="string" />
+        <attr name="ucrop_color_toolbar_widget" format="color" />
+        <attr name="ucrop_color_statusbar" format="color" />
+        <attr name="ucrop_color_controls_widget_active" format="color" />
+        <attr name="ucrop_color_controls_widget" format="color" />
+        <attr name="ucrop_color_controls_title" format="color" />
+        <attr name="ucrop_color_controls_crop_frame" format="color" />
+        <attr name="ucrop_color_controls_crop_grid" format="color" />
+        <attr name="ucrop_color_controls_dimmed_layer" format="color" />
+    </declare-styleable>
 </resources>

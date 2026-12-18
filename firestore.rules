@@ -1,9 +1,290 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function authEmail() {
+      return request.auth.token.email;
+    }
+
+    function isActiveData(data) {
+      return !('IsActive' in data) || (data.IsActive != 0 && data.IsActive != '0');
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/Admin/$(authEmail()));
+    }
+
+    function isMedico() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/Medico/$(authEmail())) &&
+        isActiveData(get(/databases/$(database)/documents/Medico/$(authEmail())).data);
+    }
+
+    function isHospital() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/Hospital/$(authEmail())) &&
+        isActiveData(get(/databases/$(database)/documents/Hospital/$(authEmail())).data);
+    }
+
+    function isPaciente() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/Paciente/$(authEmail())) &&
+        isActiveData(get(/databases/$(database)/documents/Paciente/$(authEmail())).data);
+    }
+
+    function isChatParticipant(roomId) {
+      return exists(/databases/$(database)/documents/Chat/$(roomId)) &&
+        authEmail() in get(/databases/$(database)/documents/Chat/$(roomId)).data.get('participants', []);
+    }
+
+    // Coleção Admin: sem criação/remoção/listagem pelo cliente; apenas leitura própria e atualização do token FCM
+    match /Admin/{email} {
+      allow get: if isSignedIn() && authEmail() == email;
+      allow list, create, delete: if false;
+      allow update: if isSignedIn() &&
+        authEmail() == email &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['token']);
+    }
+
+    // Índice dedicado de NIFs: permite verificar NIF individual (sem listagem) e bloqueia enumeração em massa
+    match /nif_registry/{nif} {
+      allow get: if nif.matches('^[0-9]{9}$');
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        nif.matches('^[0-9]{9}$') &&
+        request.resource.data.keys().hasOnly(['ownerEmail', 'createdAt']) &&
+        (request.resource.data.ownerEmail == authEmail() || isAdmin());
+      allow update: if false;
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerEmail == authEmail());
+    }
+
+    // Pacientes
+    match /Paciente/{email} {
+      allow get: if isSignedIn() && (authEmail() == email || isAdmin() || isMedico() || isHospital() || isPaciente());
+      allow list: if isAdmin() || isMedico();
+      allow create: if isSignedIn() &&
+        authEmail() == email &&
+        request.resource.data.Email == email &&
+        isActiveData(request.resource.data);
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        authEmail() == email &&
+        request.resource.data.Email == resource.data.Email &&
+        request.resource.data.Nif == resource.data.Nif
+      );
+      allow delete: if isAdmin() || (isSignedIn() && authEmail() == email);
+    }
+
+    // Médicos / Profissionais de Saúde
+    match /Medico/{email} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin() || isHospital() || isMedico();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        authEmail() == email &&
+        request.resource.data.Email == resource.data.Email &&
+        request.resource.data.Nif == resource.data.Nif
+      ) || (
+        // Permite ao paciente aceitar associação adicionando apenas o seu próprio email
+        isPaciente() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pacientesassociados']) &&
+        request.resource.data.pacientesassociados.hasAll(resource.data.get('pacientesassociados', [])) &&
+        request.resource.data.pacientesassociados.size() == resource.data.get('pacientesassociados', []).size() + 1 &&
+        authEmail() in request.resource.data.pacientesassociados
+      );
+    }
+
+    // Hospitais / Estabelecimentos de Saúde
+    match /Hospital/{email} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin() || isMedico() || isHospital();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        authEmail() == email &&
+        request.resource.data.Email == resource.data.Email &&
+        request.resource.data.Nif == resource.data.Nif
+      ) || (
+        // Permite ao médico aceitar associação adicionando apenas o seu próprio email
+        isMedico() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['Medicos Associados']) &&
+        request.resource.data['Medicos Associados'].hasAll(resource.data.get('Medicos Associados', [])) &&
+        request.resource.data['Medicos Associados'].size() == resource.data.get('Medicos Associados', []).size() + 1 &&
+        authEmail() in request.resource.data['Medicos Associados']
+      );
+    }
+
+    // Especialidades e tipos de consultas (geridos apenas por Admin)
+    match /Cargo/{cargoId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /Consultas_Cargos/{consultaId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Marcações de Consultas: visíveis apenas pelos intervenientes ou Admin
+    match /Consulta/{consultaId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.pacienteEmail == authEmail() ||
+          resource.data.medicoEmail == authEmail() ||
+          resource.data.estabelecimento == authEmail()
+        )
+      );
+      allow create: if isAdmin() || (isMedico() && request.resource.data.medicoEmail == authEmail());
+      allow update: if isAdmin() || (
+        isMedico() &&
+        resource.data.medicoEmail == authEmail() &&
+        request.resource.data.medicoEmail == authEmail()
+      );
+      allow delete: if isAdmin() || (isMedico() && resource.data.medicoEmail == authEmail());
+    }
+
+    // Notificações
+    match /notifications/{notificationId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.to == authEmail() ||
+          resource.data.get('data', {}).get('medicoEmail', '') == authEmail() ||
+          resource.data.get('data', {}).get('hospitalEmail', '') == authEmail()
+        )
+      );
+      allow create: if isAdmin() || isMedico() || isHospital();
+      allow update: if isAdmin() ||
+        (isMedico() && resource.data.get('data', {}).get('medicoEmail', '') == authEmail()) ||
+        (isHospital() && resource.data.get('data', {}).get('hospitalEmail', '') == authEmail());
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.to == authEmail());
+    }
+
+    // Documentos Clínicos: Exames, Receitas, Recibos e Declarações isolados por utente e emissor
+    match /Exames/{docId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.get('pacienteEmail', '') == authEmail() ||
+          resource.data.get('pacienteId', '') == authEmail() ||
+          resource.data.get('criadoPorEmail', '') == authEmail() ||
+          resource.data.get('userId', '') == authEmail()
+        )
+      );
+      allow create: if isMedico() &&
+        (request.resource.data.get('criadoPorEmail', '') == authEmail() || request.resource.data.get('userId', '') == authEmail()) &&
+        request.resource.data.get('pacienteEmail', request.resource.data.get('pacienteId', '')) is string &&
+        request.resource.data.get('pacienteEmail', request.resource.data.get('pacienteId', '')).size() > 3;
+      allow update, delete: if isAdmin() || (
+        isMedico() && (
+          resource.data.get('criadoPorEmail', '') == authEmail() ||
+          resource.data.get('userId', '') == authEmail()
+        )
+      );
+    }
+
+    match /Receitas/{docId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.get('pacienteEmail', '') == authEmail() ||
+          resource.data.get('criadoPorEmail', '') == authEmail()
+        )
+      );
+      allow create: if isMedico() &&
+        request.resource.data.criadoPorEmail == authEmail() &&
+        request.resource.data.pacienteEmail is string &&
+        request.resource.data.pacienteEmail.size() > 3;
+      allow update, delete: if isAdmin() || (isMedico() && resource.data.criadoPorEmail == authEmail());
+    }
+
+    match /Recibos/{docId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.get('pacienteEmail', '') == authEmail() ||
+          resource.data.get('criadoPorEmail', '') == authEmail()
+        )
+      );
+      allow create: if isHospital() &&
+        request.resource.data.criadoPorEmail == authEmail() &&
+        request.resource.data.pacienteEmail is string &&
+        request.resource.data.pacienteEmail.size() > 3;
+      allow update, delete: if isAdmin() || (isHospital() && resource.data.criadoPorEmail == authEmail());
+    }
+
+    match /Declaracoes/{docId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.get('pacienteEmail', '') == authEmail() ||
+          resource.data.get('criadoPorEmail', '') == authEmail()
+        )
+      );
+      allow create: if (isMedico() || isHospital()) &&
+        request.resource.data.criadoPorEmail == authEmail() &&
+        request.resource.data.pacienteEmail is string &&
+        request.resource.data.pacienteEmail.size() > 3;
+      allow update, delete: if isAdmin() || ((isMedico() || isHospital()) && resource.data.criadoPorEmail == authEmail());
+    }
+
+    // Pedidos de verificação de médico (substitui envio inseguro por mailto: com Base64)
+    match /PedidosVerificacaoMedico/{docId} {
+      allow create: if isSignedIn() && request.resource.data.submetidoPorEmail == authEmail();
+      allow read: if isAdmin() || (isSignedIn() && resource.data.submetidoPorEmail == authEmail());
+      allow update, delete: if isAdmin();
+    }
+
+    // Salas de Chat e Mensagens (apenas participantes e sem falsificação de remetente)
+    match /Chat/{roomId} {
+      allow read: if isAdmin() || (isSignedIn() && authEmail() in resource.data.get('participants', []));
+      allow create: if isSignedIn() &&
+        request.resource.data.participants is list &&
+        authEmail() in request.resource.data.participants;
+      allow update: if isSignedIn() &&
+        authEmail() in resource.data.get('participants', []) &&
+        request.resource.data.participants == resource.data.participants;
+      allow delete: if isAdmin();
+
+      match /Messages/{messageId} {
+        allow read: if isAdmin() || (isSignedIn() && isChatParticipant(roomId));
+        allow create: if isSignedIn() &&
+          isChatParticipant(roomId) &&
+          request.resource.data.sender == authEmail() &&
+          request.resource.data.content is string &&
+          request.resource.data.content.size() <= 4000;
+        allow update: if isSignedIn() &&
+          isChatParticipant(roomId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Social / Posts / Seguidores
+    match /Posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.authorEmail == authEmail();
+      allow update: if isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['Likes']);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.get('authorEmail', '') == authEmail());
+    }
+
+    match /Seguidores/{userId}/userFollowers/{followerId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isSignedIn() && authEmail() == followerId;
+      allow update: if false;
+    }
+
+    match /Following/{userId}/userFollowing/{targetId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isSignedIn() && authEmail() == userId;
+      allow update: if false;
+    }
+
+    // Negação explícita por omissão para qualquer outra coleção
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }
-

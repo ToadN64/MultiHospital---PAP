@@ -22,12 +22,36 @@ def flutterVersionName = localProperties.getProperty('flutter.versionName')
 if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
+
+def envProperties = new Properties()
+def rootEnvFile = rootProject.file('../.env')
+if (rootEnvFile.exists()) {
+    rootEnvFile.withReader('UTF-8') { reader ->
+        envProperties.load(reader)
+    }
+}
+
+def googleMapsApiKey = System.getenv('GOOGLE_MAPS_API_KEY')
+if (googleMapsApiKey == null || googleMapsApiKey.isEmpty()) {
+    googleMapsApiKey = localProperties.getProperty('GOOGLE_MAPS_API_KEY')
+}
+if (googleMapsApiKey == null || googleMapsApiKey.isEmpty()) {
+    googleMapsApiKey = envProperties.getProperty('GOOGLE_MAPS_API_KEY', '')
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader('UTF-8') { reader ->
+        keystoreProperties.load(reader)
+    }
+}
+
 apply plugin: 'com.google.gms.google-services'
 
 android {
     namespace "com.example.dr_amigo"
-    compileSdkVersion flutter.compileSdkVersion
-    ndkVersion flutter.ndkVersion
+    compileSdkVersion 34  // Atualize para a versão mais recente do SDK
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -43,22 +67,31 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "com.example.dr_amigo"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdkVersion flutter.minSdkVersion
-        targetSdkVersion flutter.targetSdkVersion
+        minSdkVersion 21  // Atualize conforme necessário
+        targetSdkVersion 34  // Atualize para a versão mais recente do SDK
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
+        manifestPlaceholders = [GOOGLE_MAPS_API_KEY: googleMapsApiKey]
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+                storePassword keystoreProperties['storePassword']
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig signingConfigs.debug
+            signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
         }
     }
 }
@@ -70,7 +103,14 @@ flutter {
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:32.7.1')
     implementation "androidx.multidex:multidex:2.0.1"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation 'com.google.android.gms:play-services-maps:17.0.1'
+    implementation 'com.google.android.gms:play-services-location:18.0.0'
+    implementation 'com.github.yalantis:ucrop:2.2.7'  // Use a versão mais recente do UCrop
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'androidx.core:core-ktx:1.10.1'  // Certifique-se de incluir o core-ktx
 }
+
 configurations {
     all*.exclude group: 'com.android.support', module: 'support-v13'
 }

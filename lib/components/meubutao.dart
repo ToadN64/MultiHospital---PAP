@@ -1,8 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:dr_amigo/components/alert.dart';
-import 'package:dr_amigo/components/meu_textfield.dart';
 import 'package:dr_amigo/functions/nif_validator.dart';
+import 'package:dr_amigo/functions/security_utils.dart';
+import 'package:dr_amigo/functions/validator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 
 class MeuButao extends StatelessWidget {
@@ -11,23 +12,107 @@ class MeuButao extends StatelessWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
 
-  Future SignIn() async {
+  Future<void> SignIn(BuildContext context) async {
+    final String email = emailController.text.trim().toLowerCase();
+    final String password = passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Por favor, preencha todos os campos.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     try {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
+        email: email,
+        password: password,
       );
+
+      const List<String> collections = ['Paciente', 'Medico', 'Hospital'];
+      for (final String collection in collections) {
+        final DocumentSnapshot userDoc = await FirebaseFirestore.instance
+            .collection(collection)
+            .doc(email)
+            .get();
+        if (userDoc.exists) {
+          final Map<String, dynamic>? userData =
+              userDoc.data() as Map<String, dynamic>?;
+          if (SecurityUtils.isAccountInactive(userData)) {
+            await FirebaseAuth.instance.signOut();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Conta inativa. Entre em contacto com o suporte.'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+            return;
+          }
+        }
+      }
+
+      try {
+        final String? token = await FirebaseMessaging.instance.getToken();
+        if (token != null) {
+          for (final String collection in ['Paciente', 'Medico', 'Hospital', 'Admin']) {
+            final DocumentSnapshot doc = await FirebaseFirestore.instance
+                .collection(collection)
+                .doc(email)
+                .get();
+            if (doc.exists) {
+              await doc.reference.update({'token': token});
+              break;
+            }
+          }
+        }
+      } catch (tokenError) {
+        debugPrint('Aviso ao atualizar token FCM: $tokenError');
+      }
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'user-not-found') {
-        print('No user found for that email.');
-      } else if (e.code == 'wrong-password') {
-        print('Wrong password provided for that user.');
-      } else if (e.code == 'invalid-credential') {
-        print(
-            'The supplied auth credential is incorrect, malformed or has expired.');
+      final String errorMessage = _translateErrorMessage(e);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } catch (e) {
-      print(e);
+      debugPrint('Erro inesperado no login: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ocorreu um erro inesperado. Tente novamente.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  String _translateErrorMessage(FirebaseAuthException e) {
+    if (e.code == 'user-not-found' ||
+        e.code == 'wrong-password' ||
+        e.code == 'invalid-credential') {
+      return 'Email ou palavra-passe incorretos.';
+    } else if (e.code == 'network-request-failed') {
+      return 'Falha na conexão de rede.';
+    } else if (e.code == 'invalid-email') {
+      return 'O endereço de email é inválido.';
+    } else if (e.code == 'user-disabled') {
+      return 'Esta conta foi desativada.';
+    } else if (e.code == 'too-many-requests') {
+      return 'Muitas tentativas de login. Tente novamente mais tarde.';
+    } else if (e.code == 'operation-not-allowed') {
+      return 'O login com palavra-passe está desativado.';
+    } else {
+      return 'Ocorreu um erro inesperado. Tente novamente.';
     }
   }
 
@@ -46,7 +131,7 @@ class MeuButao extends StatelessWidget {
       child: SizedBox(
         width: 600,
         child: GestureDetector(
-          onTap: SignIn,
+          onTap: () => onTap != null ? onTap!() : SignIn(context),
           child: Container(
             padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(
@@ -69,6 +154,7 @@ class MeuButao extends StatelessWidget {
     );
   }
 }
+
 
 class MeuButao2 extends StatefulWidget {
   final Function()? onTap;
@@ -99,76 +185,105 @@ class MeuButao2 extends StatefulWidget {
 }
 
 class _MeuButao2State extends State<MeuButao2> {
-  Future SignUp() async {
-    if (PasswordConfirmed() && isValidNIF(widget.nifcontrol.text.trim()) && isValidAge(widget.datanascicontrol.text.trim())) {
-      try {
-        // Verificar se já existe uma conta com o email fornecido
-        List<String> methods = await FirebaseAuth.instance.fetchSignInMethodsForEmail(widget.emailController.text.trim());
-        if (methods.isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            customSnackBar('Já existe uma conta com este email'),
-          );
-          return;
-        }
+String _translateFirebaseAuthError(String errorCode) {
+  switch (errorCode) {
+    case 'email-already-in-use':
+      return 'O email fornecido já está em uso por outra conta.';
+    case 'invalid-email':
+      return 'O email fornecido é inválido.';
+    case 'operation-not-allowed':
+      return 'A operação de criação de conta não está permitida.';
+    case 'weak-password':
+      return 'A senha fornecida é muito fraca.';
+    default:
+      return 'Ocorreu um erro inesperado. Tente novamente.';
+  }
+}
+  Future<void> SignUp() async {
+    final String firstName = widget.primeironomecontrol.text.trim();
+    final String lastName = widget.ultimonomecontrol.text.trim();
+    final String email = widget.emailController.text.trim().toLowerCase();
+    final String password = widget.passwordController.text.trim();
+    final String nif = widget.nifcontrol.text.trim();
+    final String birthDate = widget.datanascicontrol.text.trim();
 
-        // Verificar se já existe um NIF na base de dados
-        QuerySnapshot nifSnapshot = await FirebaseFirestore.instance
-            .collection("Paciente")
-            .where("Nif", isEqualTo: widget.nifcontrol.text.trim())
-            .get();
+    if (firstName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('Primeiro Nome não pode estar vazio.'),
+      );
+      return;
+    }
+    if (lastName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('Último Nome não pode estar vazio.'),
+      );
+      return;
+    }
+    if (!validatorBloc.isValidEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('Por favor, insira um email válido.'),
+      );
+      return;
+    }
+    if (!isValidNIF(nif)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('NIF inválido.'),
+      );
+      return;
+    }
+    if (!isValidAge(birthDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('Idade inválida: tem de ter pelo menos 18 anos.'),
+      );
+      return;
+    }
+    final String? passwordError = SecurityUtils.validateStrongPassword(password);
+    if (passwordError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar(passwordError),
+      );
+      return;
+    }
+    if (!PasswordConfirmed()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('As palavras-passe não coincidem.'),
+      );
+      return;
+    }
 
-        if (nifSnapshot.docs.isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            customSnackBar('Já existe uma conta com este NIF'),
-          );
-          return;
-        }
+    try {
+      final bool nifExists = await SecurityUtils.isNifRegistered(nif);
+      if (nifExists) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('Não foi possível concluir o registo com os dados informados.'),
+        );
+        return;
+      }
 
-        // Criar o usuário
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: widget.emailController.text.trim(),
-          password: widget.passwordController.text.trim(),
-        );
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-        // Adicionar informações ao usuário
-        DateTime parsedDate = DateTime.parse(widget.datanascicontrol.text);
-        await AddInfoUser(
-          widget.primeironomecontrol.text.trim(),
-          widget.ultimonomecontrol.text.trim(),
-          parsedDate,
-          widget.nifcontrol.text.trim(),
-          widget.emailController.text.trim(),
-        );
-      } on FirebaseAuthException catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          customSnackBar('Erro ao criar conta: ${e.message}'),
-        );
-      } catch (e) {
-        print("Erro ao criar conta: $e");
-        ScaffoldMessenger.of(context).showSnackBar(
-          customSnackBar('Erro ao criar conta: $e'),
-        );
-      }
-    } else {
-      if (!isValidNIF(widget.nifcontrol.text.trim())) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          customSnackBar('NIF Invalido'),
-        );
-      }
-      if (!PasswordConfirmed()) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          customSnackBar('Palavra-passe não igual'),
-        );
-      }
-      if (!isValidAge(widget.datanascicontrol.text.trim())) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          customSnackBar('Idade inválida ou data de nascimento no futuro'),
-        );
-      }
+      final DateTime parsedDate = DateTime.parse(birthDate);
+      await AddInfoUser(firstName, lastName, parsedDate, nif, email);
+      await SecurityUtils.registerNif(nif: nif, ownerEmail: email);
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar(_translateFirebaseAuthError(e.code)),
+      );
+    } catch (e) {
+      debugPrint("Erro ao criar conta: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        customSnackBar('Ocorreu um erro ao criar a conta. Tente novamente.'),
+      );
     }
   }
 
-  Future AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
+  Future<void> AddInfoUser(String primeinome, String ultinome, DateTime datanasci, String nif, String email) async {
     await FirebaseFirestore.instance.collection("Paciente").doc(email).set({
       "Primeiro Nome": primeinome,
       "Ultimo Nome": ultinome,
@@ -179,6 +294,7 @@ class _MeuButao2State extends State<MeuButao2> {
       "Bio": "Uma bio vazia",
       "Pfp": "",
       "CoverImg": "",
+      "IsActive": "1",
     });
   }
 
@@ -186,10 +302,6 @@ class _MeuButao2State extends State<MeuButao2> {
     return widget.passwordController.text.trim() == widget.confirmpasscontrol.text.trim();
   }
 
-  bool isValidNIF(String nif) {
-    // Implementação da validação do NIF (se necessário)
-    return true;
-  }
 
   bool isValidAge(String birthDateStr) {
     try {
@@ -204,6 +316,7 @@ class _MeuButao2State extends State<MeuButao2> {
       return false;
     }
   }
+
 
   SnackBar customSnackBar(String message) {
     return SnackBar(

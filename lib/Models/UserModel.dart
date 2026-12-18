@@ -28,12 +28,12 @@ class UserModel {
       email: doc.id,
       fn: doc["Primeiro Nome"],
       ln: doc["Ultimo Nome"],
-      DN: (doc["Data Nascimento"] as Timestamp).toDate(), // Convert Timestamp to DateTime
+      DN: (doc["Data Nascimento"] as Timestamp).toDate(), 
       Nif: doc["Nif"],
       Username: doc["Username"],
       Bio: doc["Bio"],
       Pfp: doc["Pfp"],
-      coverImage: doc["CoverImg"], // Adicionei este campo
+      coverImage: doc["CoverImg"], 
     );
   }
 
@@ -43,11 +43,8 @@ class UserModel {
         .where('Email', isEqualTo: email)
         .get();
 
-    // Verifica se a consulta retornou algum documento
     if (querySnapshot.docs.isNotEmpty) {
       DocumentSnapshot doc = querySnapshot.docs.first;
-
-      // Compara o ID do documento com o email
       if (doc.id == email) {
         return UserModel.fromDoc(doc);
       } else {

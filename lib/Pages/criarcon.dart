@@ -1,14 +1,16 @@
 import 'package:dr_amigo/components/alert.dart';
 import 'package:dr_amigo/components/meu_textfield.dart';
 import 'package:dr_amigo/components/meubutao.dart';
+import 'package:dr_amigo/functions/nif_validator.dart';
+import 'package:dr_amigo/functions/security_utils.dart';
+import 'package:dr_amigo/functions/validator.dart';
 import 'package:flutter/material.dart';
 import 'package:dr_amigo/components/meu_dateTime.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class PagiCria extends StatefulWidget {
-  final VoidCallback showPagiLogin;
-
+  final void Function() showPagiLogin;
   const PagiCria({Key? key, required this.showPagiLogin}) : super(key: key);
 
   @override
@@ -56,35 +58,64 @@ class _PagiCriaState extends State<PagiCria> {
   }
 
   Future<void> iniciarS() async {
-    if (passwordConfirmed()) {
-      try {
-        UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text.trim(),
-        );
-        DateTime parsedDate = DateTime.parse(dataNasciController.text); // Convertendo a string em um objeto DateTime
-        await addInfoUser(
-          emailController.text.trim(),
-          primeiroNomeController.text.trim(),
-          ultimoNomeController.text.trim(),
-          parsedDate,
-          nifController.text.trim(),
-        );
-      } catch (e) {
-        print("Erro ao criar conta: $e");
-        ScaffoldMessenger.of(context).showSnackBar(
-          customSnackBar('Erro ao criar conta: $e')
-        );
-      }
-    } else {
-      print("Palavra-passe não é igual");
+    final String email = emailController.text.trim().toLowerCase();
+    final String password = passwordController.text.trim();
+    final String nif = nifController.text.trim();
+    final String firstName = primeiroNomeController.text.trim();
+    final String lastName = ultimoNomeController.text.trim();
+
+    if (firstName.isEmpty || lastName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        customSnackBar('As senhas não coincidem')
+          customSnackBar('Por favor, preencha o primeiro e último nome.'));
+      return;
+    }
+    if (!validatorBloc.isValidEmail(email)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(customSnackBar('Por favor, insira um email válido.'));
+      return;
+    }
+    if (!isValidNIF(nif)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(customSnackBar('NIF inválido.'));
+      return;
+    }
+    final String? passErr = SecurityUtils.validateStrongPassword(password);
+    if (passErr != null) {
+      ScaffoldMessenger.of(context).showSnackBar(customSnackBar(passErr));
+      return;
+    }
+    if (!passwordConfirmed()) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(customSnackBar('As palavras-passe não coincidem.'));
+      return;
+    }
+
+    try {
+      final bool nifExists = await SecurityUtils.isNifRegistered(nif);
+      if (nifExists) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+            customSnackBar('Não foi possível concluir o registo com os dados informados.'));
+        return;
+      }
+
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
       );
+      final DateTime parsedDate = DateTime.parse(dataNasciController.text.trim());
+      await addInfoUser(email, firstName, lastName, parsedDate, nif);
+      await SecurityUtils.registerNif(nif: nif, ownerEmail: email);
+    } catch (e) {
+      debugPrint("Erro ao criar conta: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          customSnackBar('Ocorreu um erro ao criar a conta. Tente novamente.'));
     }
   }
 
-  Future<void> addInfoUser(String email, String primeiroNome, String ultimoNome, DateTime dataNasci, String nif) async {
+  Future<void> addInfoUser(String email, String primeiroNome, String ultimoNome,
+      DateTime dataNasci, String nif) async {
     await FirebaseFirestore.instance.collection("Paciente").doc(email).set({
       "Primeiro Nome": primeiroNome,
       "Ultimo Nome": ultimoNome,
@@ -95,11 +126,13 @@ class _PagiCriaState extends State<PagiCria> {
       "Bio": "Uma bio vazia",
       "Pfp": "",
       "CoverImg": "",
+      "IsActive": "1",
     });
   }
 
   bool passwordConfirmed() {
-    return passwordController.text.trim() == confirmPasswordController.text.trim();
+    return passwordController.text.trim() ==
+        confirmPasswordController.text.trim();
   }
 
   @override
@@ -123,7 +156,6 @@ class _PagiCriaState extends State<PagiCria> {
                         color: Colors.blue,
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'Rubik',
                       ),
                     ),
                   ),
@@ -215,4 +247,3 @@ class _PagiCriaState extends State<PagiCria> {
     );
   }
 }
-

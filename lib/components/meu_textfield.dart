@@ -2,21 +2,23 @@ import 'package:dr_amigo/functions/nif_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:country_code_picker/country_code_picker.dart';
+
 
 class MeuTextField extends StatelessWidget {
   final TextEditingController controller;
   final String pedido;
   final bool Textesconde;
-  final FocusNode focusNode; // Adicionado FocusNode
+  final FocusNode focusNode; 
 
   const MeuTextField({
     super.key,
     required this.controller,
     required this.pedido,
     required this.Textesconde,
-    required this.focusNode, // Adicionado FocusNode
+    required this.focusNode, 
   });
-//Adicionar o Focus
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -44,21 +46,18 @@ class MeuTextField extends StatelessWidget {
   }
 }
 
-
-
-
 class MeuTextEmail extends StatefulWidget {
   final TextEditingController controller;
   final String pedido;
   final bool Textesconde;
-  final FocusNode focusNode; // Adicionado FocusNode
+  final FocusNode focusNode; 
 
   const MeuTextEmail({
     Key? key,
     required this.controller,
     required this.pedido,
     required this.Textesconde,
-    required this.focusNode, // Adicionado FocusNode
+    required this.focusNode, 
   }) : super(key: key);
 
   @override
@@ -92,7 +91,7 @@ class _MeuTextEmailState extends State<MeuTextEmail> {
       child: SizedBox(
         width: 600,
         child: TextField(
-          focusNode: widget.focusNode, // Usando FocusNode
+          focusNode: widget.focusNode,
           controller: widget.controller,
           obscureText: widget.Textesconde,
           keyboardType: TextInputType.emailAddress,
@@ -113,16 +112,14 @@ class _MeuTextEmailState extends State<MeuTextEmail> {
   }
 }
 
-
-
 class MeuTextFieldNumerico extends StatefulWidget {
   final TextEditingController controller;
-  final FocusNode focusNode; // Adicionado FocusNode
+  final FocusNode focusNode;
 
   const MeuTextFieldNumerico({
     Key? key,
     required this.controller,
-    required this.focusNode, // Adicionado FocusNode
+    required this.focusNode, 
   }) : super(key: key);
 
   @override
@@ -131,6 +128,7 @@ class MeuTextFieldNumerico extends StatefulWidget {
 
 class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
   final int maxLength = 9;
+  bool isValid = true;
 
   @override
   void dispose() {
@@ -156,12 +154,18 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
               inputFormatters: <TextInputFormatter>[
                 FilteringTextInputFormatter.digitsOnly
               ],
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+                  borderSide: BorderSide(color: isValid ? Color.fromARGB(255, 8, 0, 255) : Colors.red),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+                  borderSide: BorderSide(color: isValid ? Color.fromARGB(255, 8, 0, 255) : Colors.red),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.red),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.red),
                 ),
                 fillColor: Colors.white,
                 filled: true,
@@ -169,10 +173,9 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
                 counterText: '',
               ),
               onChanged: (value) {
-                if (!isValidNIF(value)) {
-                  // Handle invalid NIF here
-                }
-                setState(() {});
+                setState(() {
+                  isValid = isValidNIF(value);
+                });
               },
             ),
           ),
@@ -185,8 +188,6 @@ class _MeuTextFieldNumericoState extends State<MeuTextFieldNumerico> {
     );
   }
 }
-
-
 
 class MeuTextFieldcomEnter extends StatelessWidget {
   final TextEditingController controller;
@@ -230,8 +231,6 @@ class MeuTextFieldcomEnter extends StatelessWidget {
     );
   }
 }
-
-
 
 class MeuBox extends StatelessWidget {
   final String text;
@@ -279,6 +278,95 @@ class MeuBox extends StatelessWidget {
           ),
           //Text
           Text(text)
+        ],
+      ),
+    );
+  }
+}
+
+class MeuTextFieldTelemovel extends StatefulWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final Function(CountryCode) onCountryCodeChanged;
+  final String selectedCountryCode;
+
+  const MeuTextFieldTelemovel({
+    Key? key,
+    required this.controller,
+    required this.focusNode,
+    required this.onCountryCodeChanged,
+    required this.selectedCountryCode,
+  }) : super(key: key);
+
+  @override
+  _MeuTextFieldTelemovelState createState() => _MeuTextFieldTelemovelState();
+}
+
+class _MeuTextFieldTelemovelState extends State<MeuTextFieldTelemovel> {
+  String selectedCountryCode = '+351';
+  final int maxLength = 9;
+  
+
+  @override
+  void dispose() {
+    widget.focusNode.dispose();
+    widget.controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double formWidth = MediaQuery.of(context).size.width > 600 ? 600 : MediaQuery.of(context).size.width * 0.76;
+
+    return Container(
+      width: formWidth,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 100, // Largura fixa para o seletor de código do país
+            child: CountryCodePicker(
+              onChanged: (code) {
+                setState(() {
+                  selectedCountryCode = code.dialCode!;
+                  widget.onCountryCodeChanged(code);
+                });
+              },
+              initialSelection: widget.selectedCountryCode,
+              favorite: ['+351', 'PT'],
+              showCountryOnly: false,
+              showOnlyCountryWhenClosed: true,
+              showFlagMain: true,
+              hideMainText: true,
+              alignLeft: false,
+              padding: EdgeInsets.zero,
+              flagWidth: 30,
+              showDropDownButton: false,
+            ),
+          ),
+          SizedBox(width: 5),
+          Expanded(
+            child: SizedBox(
+              width: 250,
+              child: TextField(
+                focusNode: widget.focusNode,
+                controller: widget.controller,
+                keyboardType: TextInputType.phone,
+                maxLength: maxLength,
+                decoration: InputDecoration(
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color.fromARGB(255, 8, 0, 255)),
+                  ),
+                  fillColor: Colors.white,
+                  filled: true,
+                  hintText: "Número de Telemóvel",
+                  counterText: '',
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
