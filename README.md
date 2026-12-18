@@ -1,6 +1,6 @@
 # Dr. Amigo (MultiHospital)
 
-Aplicação multiplataforma de gestão clínica e acompanhamento de saúde desenvolvida em **Flutter** e **Firebase**, originalmente criada como Prova de Aptidão Profissional (PAP — 2024) e posteriormente reforçada com boas práticas de **cibersegurança**.
+Aplicação multiplataforma de gestão clínica e acompanhamento de saúde desenvolvida em **Flutter** e **Firebase**, originalmente criada como Prova de Aptidão Profissional (PAP - 2024) e posteriormente reforçada com boas práticas de **cibersegurança**.
 
 A plataforma liga **Pacientes**, **Profissionais de Saúde**, **Estabelecimentos de Saúde** e **Administradores**, centralizando o agendamento de consultas, o acesso a documentos clínicos e a localização de serviços de saúde próximos.
 
